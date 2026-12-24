@@ -1,14 +1,25 @@
 "use client";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ZoomIn, X, ChevronLeft, ChevronRight } from "lucide-react";
-import { onImgError } from "@/lib/imgFallback";
+import { onImgError, IMG_FALLBACK } from "@/lib/imgFallback";
 
 export default function ProductGallery({ images, alt }) {
-  const pics = images?.length ? images : [];
+  const pics = images?.length ? images : [IMG_FALLBACK];
   const [active, setActive] = useState(0);
   const [lightbox, setLightbox] = useState(false);
   const [zoomStyle, setZoomStyle] = useState({ display: "none" });
   const frameRef = useRef(null);
+
+  useEffect(() => {
+    if (!lightbox) return;
+    const onKey = (e) => {
+      if (e.key === "Escape") setLightbox(false);
+      if (e.key === "ArrowRight") setActive((a) => (a + 1) % pics.length);
+      if (e.key === "ArrowLeft") setActive((a) => (a - 1 + pics.length) % pics.length);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [lightbox, pics.length]);
 
   function handleMouseMove(e) {
     const rect = frameRef.current.getBoundingClientRect();
@@ -30,7 +41,7 @@ export default function ProductGallery({ images, alt }) {
               <button
                 key={img + i}
                 onClick={() => setActive(i)}
-                className={`aspect-square rounded-sm overflow-hidden border ${active === i ? "border-oxblood" : "border-taupe"}`}
+                className={`aspect-square overflow-hidden border ${active === i ? "border-2 border-plum" : "border-taupe"}`}
                 aria-label={`View image ${i + 1}`}
               >
                 <img src={img} onError={onImgError} alt="" className="w-full h-full object-cover" />
@@ -42,12 +53,16 @@ export default function ProductGallery({ images, alt }) {
         <div className="flex-1 min-w-0">
           <div
             ref={frameRef}
-            className="relative bg-parchment rounded-sm overflow-hidden group cursor-zoom-in"
+            className="relative bg-parchment overflow-hidden group cursor-zoom-in"
             onMouseMove={handleMouseMove}
             onMouseLeave={() => setZoomStyle({ display: "none" })}
             onClick={() => setLightbox(true)}
+            role="button"
+            tabIndex={0}
+            aria-label="Zoom photo"
+            onKeyDown={(e) => { if (e.key === "Enter") setLightbox(true); }}
           >
-            <img src={pics[active]} onError={onImgError} alt={alt} className="w-full aspect-square object-cover" />
+            <img key={active} data-main src={pics[active]} onError={onImgError} alt={alt} className="fade w-full aspect-square object-cover" />
             {/* Desktop hover-zoom magnifier */}
             <div
               className="hidden md:block absolute inset-0 pointer-events-none bg-no-repeat"
@@ -64,7 +79,7 @@ export default function ProductGallery({ images, alt }) {
                 <button
                   key={img + i}
                   onClick={() => setActive(i)}
-                  className={`w-14 h-14 shrink-0 rounded-sm overflow-hidden border ${active === i ? "border-oxblood" : "border-taupe"}`}
+                  className={`w-16 h-16 shrink-0 overflow-hidden border ${active === i ? "border-2 border-plum" : "border-taupe"}`}
                   aria-label={`View image ${i + 1}`}
                 >
                   <img src={img} onError={onImgError} alt="" className="w-full h-full object-cover" />
@@ -76,22 +91,22 @@ export default function ProductGallery({ images, alt }) {
       </div>
 
       {lightbox && (
-        <div className="fixed inset-0 z-[60] bg-ink/95 flex items-center justify-center" onClick={() => setLightbox(false)}>
-          <button onClick={() => setLightbox(false)} className="absolute top-5 right-5 text-ivory" aria-label="Close zoom">
+        <div role="dialog" aria-modal="true" aria-label="Zoomed photo" className="fade fixed inset-0 z-[60] bg-night/95 flex items-center justify-center" onClick={() => setLightbox(false)}>
+          <button onClick={() => setLightbox(false)} className="absolute top-5 right-5 text-paper" aria-label="Close zoom">
             <X size={28} />
           </button>
           {pics.length > 1 && (
             <>
               <button
                 onClick={(e) => { e.stopPropagation(); setActive((a) => (a - 1 + pics.length) % pics.length); }}
-                className="absolute left-3 sm:left-6 text-ivory p-2"
+                className="absolute left-3 sm:left-6 text-paper p-2"
                 aria-label="Previous image"
               >
                 <ChevronLeft size={28} />
               </button>
               <button
                 onClick={(e) => { e.stopPropagation(); setActive((a) => (a + 1) % pics.length); }}
-                className="absolute right-3 sm:right-6 text-ivory p-2"
+                className="absolute right-3 sm:right-6 text-paper p-2"
                 aria-label="Next image"
               >
                 <ChevronRight size={28} />
@@ -106,7 +121,7 @@ export default function ProductGallery({ images, alt }) {
             className="max-w-[92vw] max-h-[86vh] object-contain cursor-zoom-out"
           />
           {pics.length > 1 && (
-            <div className="absolute bottom-5 text-ivory/70 text-xs">{active + 1} / {pics.length}</div>
+            <div className="absolute bottom-5 text-paper/80">{active + 1} / {pics.length}</div>
           )}
         </div>
       )}

@@ -3,6 +3,7 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import MobileTabBar from "@/components/MobileTabBar";
 import SiteChrome from "@/components/SiteChrome";
+import BagToast from "@/components/BagToast";
 import HydrateStore from "@/lib/HydrateStore";
 
 export const metadata = {
@@ -11,22 +12,17 @@ export const metadata = {
   icons: { icon: "/favicon.png" },
 };
 
+export const viewport = { themeColor: "#4A0D6B" };
+
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className="h-full">
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=Work+Sans:wght@300;400;500;600&display=swap"
-          rel="stylesheet"
-        />
-      </head>
-      <body className="min-h-full flex flex-col bg-ivory text-ink font-body">
+    <html lang="en" className="h-full" data-scroll-behavior="smooth">
+      <body className="min-h-full flex flex-col">
         <HydrateStore />
         <SiteChrome><Navbar /></SiteChrome>
         <main className="flex-1">{children}</main>
         <SiteChrome><Footer /></SiteChrome>
+        <BagToast />
         <MobileTabBar />
       </body>
     </html>

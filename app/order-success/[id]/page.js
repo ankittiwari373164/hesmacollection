@@ -1,7 +1,6 @@
 "use client";
 import { use } from "react";
 import Link from "next/link";
-import { CheckCircle2 } from "lucide-react";
 import { useStore, moneyFmt } from "@/lib/store";
 
 export default function OrderSuccessPage({ params }) {
@@ -10,19 +9,25 @@ export default function OrderSuccessPage({ params }) {
   const order = orders.find((o) => o.id === id);
 
   if (!order) {
-    return <div className="max-w-2xl mx-auto px-6 py-24 text-center text-ink/60">Order not found.</div>;
+    return <div className="max-w-2xl mx-auto px-6 py-24 text-center text-ink/80">Order not found.</div>;
   }
 
   return (
     <div className="max-w-2xl mx-auto px-6 py-20 text-center">
-      <CheckCircle2 className="mx-auto text-oxblood mb-6" size={48} />
-      <h1 className="font-display text-4xl mb-3">Thank you, your order is confirmed</h1>
-      <p className="text-ink/60 mb-8">
+      {/* the strand closes: beads thread on, then the pearl */}
+      <div aria-hidden="true" className="relative flex items-center justify-center gap-1.5 mb-8">
+        <span className="absolute w-56 h-px bg-bronze" />
+        {Array.from({ length: 11 }).map((_, i) => (
+          <span key={i} style={{ "--i": i * 2 }} className={`bead string-on relative ${i === 5 ? "bead-pearl w-9 h-9 mx-1" : "w-3.5 h-3.5"}`} />
+        ))}
+      </div>
+      <h1 className="page-title mb-3">Thank you, your order is confirmed</h1>
+      <p className="text-ink/80 mb-8">
         Order <b>#{order.id}</b> has been placed. A confirmation has been sent to {order.shipping.email}.
       </p>
-      <div className="bg-parchment rounded-sm p-6 text-left space-y-3 mb-10">
+      <div className="bg-parchment p-6 sm:p-7 text-left space-y-3 mb-10">
         {order.items.map((it) => (
-          <div key={it.productId} className="flex justify-between text-sm">
+          <div key={it.productId} className="flex justify-between text-base">
             <span>{it.name} × {it.qty}</span>
             <span>{moneyFmt(it.price * it.qty)}</span>
           </div>
@@ -33,8 +38,8 @@ export default function OrderSuccessPage({ params }) {
         </div>
       </div>
       <div className="flex justify-center gap-4">
-        <Link href="/track-order" className="btn-outline px-6 py-3 text-sm rounded-sm">Track Order</Link>
-        <Link href="/shop" className="btn-primary px-6 py-3 text-sm rounded-sm">Continue Shopping</Link>
+        <Link href="/track-order" className="btn-outline px-6 py-3">Track Order</Link>
+        <Link href="/shop" className="btn-primary px-6 py-3">Continue Shopping</Link>
       </div>
     </div>
   );

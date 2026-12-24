@@ -3,6 +3,8 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useStore, moneyFmt } from "@/lib/store";
 import { Trash2 } from "lucide-react";
+import ShippingStrand from "@/components/ShippingStrand";
+import { onImgError } from "@/lib/imgFallback";
 
 export default function CartPage() {
   const cart = useStore((s) => s.cart);
@@ -41,61 +43,64 @@ export default function CartPage() {
   if (items.length === 0) {
     return (
       <div className="max-w-3xl mx-auto px-6 py-24 text-center">
-        <h1 className="font-display text-3xl mb-4">Your cart is empty</h1>
-        <p className="text-ink/60 mb-8">Looks like you haven&apos;t added anything to your bag yet.</p>
-        <Link href="/shop" className="btn-primary inline-block px-8 py-3 text-sm tracking-wide rounded-sm">Start shopping</Link>
+        <h1 className="page-title mb-4">Your bag is empty</h1>
+        <p className="text-ink/80 mb-8">Looks like you haven&apos;t added anything to your bag yet.</p>
+        <Link href="/shop" className="btn-primary inline-block px-8 py-3">Start shopping</Link>
       </div>
     );
   }
 
   return (
     <div className="max-w-6xl mx-auto px-6 py-12">
-      <h1 className="font-display text-4xl mb-10">Shopping Bag</h1>
-      <div className="grid lg:grid-cols-3 gap-10">
-        <div className="lg:col-span-2 divide-y divide-taupe">
+      <h1 className="page-title mb-10">Shopping bag</h1>
+      <div className="grid lg:grid-cols-3 gap-12">
+        <div className="lg:col-span-2">
+          <ShippingStrand subtotal={subtotal} threshold={settings.freeShippingThreshold} />
+          <div className="divide-y divide-taupe border-t border-taupe">
           {items.map(({ product, qty, productId }) => (
             <div key={productId} className="flex gap-4 py-6">
-              <img src={product.images[0]} alt={product.name} className="w-24 h-24 object-cover rounded-sm bg-parchment" />
+              <img src={product.images[0]} onError={onImgError} alt={product.name} className="w-24 h-[120px] object-cover bg-parchment" />
               <div className="flex-1 flex flex-col sm:flex-row sm:justify-between gap-3">
                 <div>
                   <Link href={`/product/${product.id}`} className="font-medium hover:text-oxblood">{product.name}</Link>
-                  <div className="text-sm text-ink/60 mt-1">{moneyFmt(product.price)} each</div>
-                  <button onClick={() => removeFromCart(productId)} className="flex items-center gap-1 text-xs text-oxblood mt-3">
+                  <div className="text-base text-ink/80 mt-1">{moneyFmt(product.price)} each</div>
+                  <button onClick={() => removeFromCart(productId)} className="flex items-center gap-1 text-[15px] text-plum mt-3 link">
                     <Trash2 size={13} /> Remove
                   </button>
                 </div>
                 <div className="flex items-start gap-6">
-                  <div className="flex items-center border border-taupe rounded-sm h-9">
-                    <button onClick={() => setQty(productId, qty - 1)} className="w-8 h-full">−</button>
-                    <span className="w-8 text-center text-sm">{qty}</span>
-                    <button onClick={() => setQty(productId, qty + 1)} className="w-8 h-full">+</button>
+                  <div className="flex items-center border border-taupe rounded-full h-11">
+                    <button onClick={() => setQty(productId, qty - 1)} aria-label={`One fewer ${product.name}`} className="w-11 h-full text-lg">−</button>
+                    <span className="w-8 text-center text-base">{qty}</span>
+                    <button onClick={() => setQty(productId, qty + 1)} aria-label={`One more ${product.name}`} className="w-11 h-full text-lg">+</button>
                   </div>
                   <div className="font-medium w-20 text-right">{moneyFmt(product.price * qty)}</div>
                 </div>
               </div>
             </div>
           ))}
+          </div>
         </div>
 
-        <div className="bg-parchment rounded-sm p-6 h-fit">
-          <h2 className="font-display text-2xl mb-5">Order Summary</h2>
+        <div className="bg-parchment p-6 sm:p-7 h-fit">
+          <h2 className="font-display text-2xl mb-5">Order summary</h2>
           <form onSubmit={onApply} className="flex gap-2 mb-4">
             <input
               value={code}
               onChange={(e) => setCode(e.target.value)}
               placeholder="Coupon code"
-              className="flex-1 border border-taupe rounded-sm px-3 py-2 text-sm outline-none focus:border-oxblood bg-ivory"
+              className="flex-1 min-w-0 border border-taupe rounded-full px-4 py-2.5"
             />
-            <button className="btn-outline px-4 text-sm rounded-sm">Apply</button>
+            <button className="btn-outline px-4">Apply</button>
           </form>
-          {msg && <div className={`text-xs mb-4 ${msg.ok ? "text-green-700" : "text-oxblood"}`}>{msg.message}</div>}
+          {msg && <div className={`text-[15px] mb-4 ${msg.ok ? "text-green-700" : "text-oxblood"}`}>{msg.message}</div>}
           {appliedCoupon && (
-            <div className="flex justify-between items-center text-xs bg-ivory border border-taupe rounded-sm px-3 py-2 mb-4">
+            <div className="flex justify-between items-center text-[15px] bg-ivory border border-taupe rounded-sm px-3 py-2 mb-4">
               <span>Coupon <b>{appliedCoupon.code}</b> applied</span>
               <button onClick={removeCoupon} className="text-oxblood">Remove</button>
             </div>
           )}
-          <div className="space-y-2 text-sm border-t border-taupe pt-4">
+          <div className="space-y-2 text-base border-t border-taupe pt-4">
             <Row label="Subtotal" value={moneyFmt(subtotal)} />
             {discount > 0 && <Row label="Coupon discount" value={"-" + moneyFmt(discount)} />}
             <Row label="Shipping" value={shipping === 0 ? "Free" : moneyFmt(shipping)} />
@@ -103,10 +108,10 @@ export default function CartPage() {
               <span>Total</span><span>{moneyFmt(total)}</span>
             </div>
           </div>
-          <Link href={currentUser ? "/checkout" : "/login?redirect=/checkout"} className="btn-primary block text-center mt-6 py-3 text-sm tracking-wide rounded-sm">
-            Proceed to Checkout
+          <Link href={currentUser ? "/checkout" : "/login?redirect=/checkout"} className="btn-primary block text-center mt-6 py-3">
+            Proceed to checkout
           </Link>
-          {!currentUser && <p className="text-xs text-ink/50 text-center mt-2">You'll need to sign in first</p>}
+          {!currentUser && <p className="text-[15px] text-ink/80 text-center mt-2">You&apos;ll need to sign in first</p>}
         </div>
       </div>
     </div>
@@ -115,7 +120,7 @@ export default function CartPage() {
 
 function Row({ label, value }) {
   return (
-    <div className="flex justify-between text-ink/70">
+    <div className="flex justify-between text-ink/80">
       <span>{label}</span><span>{value}</span>
     </div>
   );

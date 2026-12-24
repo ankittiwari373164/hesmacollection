@@ -1,25 +1,13 @@
 import Link from "next/link";
 
-export function SectionHeader({ eyebrow, title, viewAllHref }) {
+export function SectionHeader({ title, note, viewAllHref }) {
   return (
-    <div className="flex items-end justify-between mb-8">
+    <div className="flex items-end justify-between gap-6 mb-7 sm:mb-9">
       <div>
-        {eyebrow && <div className="eyebrow mb-2">{eyebrow}</div>}
-        <h2 className="font-display text-3xl sm:text-4xl">{title}</h2>
+        <h2 className="section-title">{title}</h2>
+        {note && <p className="mt-2 text-ink/75">{note}</p>}
       </div>
-      {viewAllHref && (
-        <Link href={viewAllHref} className="text-xs tracking-widest2 uppercase border-b border-ink/60 pb-0.5 hover:text-oxblood hover:border-oxblood transition-colors">
-          View all
-        </Link>
-      )}
-    </div>
-  );
-}
-
-export function BangleDivider() {
-  return (
-    <div className="bangle-divider my-20 sm:my-24">
-      <span /><span /><span />
+      {viewAllHref && <Link href={viewAllHref} className="link shrink-0 mb-1">View all</Link>}
     </div>
   );
 }

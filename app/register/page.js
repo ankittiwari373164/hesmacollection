@@ -24,18 +24,18 @@ function RegisterInner() {
 
   return (
     <div className="max-w-md mx-auto px-6 py-20">
-      <h1 className="font-display text-4xl mb-2 text-center">Create Account</h1>
-      <p className="text-center text-ink/60 mb-10 text-sm">
+      <h1 className="page-title mb-2 text-center">Create Account</h1>
+      <p className="text-center text-ink/80 mb-10 text-base">
         {redirect === "/checkout" ? "Create an account to continue to checkout" : "Join Hesma Collection for faster checkout & order tracking"}
       </p>
       <form onSubmit={handleSubmit} className="space-y-4">
         <Field label="Full Name" value={name} onChange={setName} />
         <Field label="Email" type="email" value={email} onChange={setEmail} />
         <Field label="Password" type="password" value={password} onChange={setPassword} />
-        {error && <div className="text-sm text-oxblood">{error}</div>}
-        <button className="btn-primary w-full py-3 text-sm tracking-wide rounded-sm">Create Account</button>
+        {error && <div className="text-base text-oxblood">{error}</div>}
+        <button className="btn-primary w-full py-3">Create Account</button>
       </form>
-      <p className="text-center text-sm text-ink/60 mt-6">
+      <p className="text-center text-base text-ink/80 mt-6">
         Already have an account? <Link href={`/login?redirect=${encodeURIComponent(redirect)}`} className="text-oxblood">Sign in</Link>
       </p>
     </div>
@@ -44,7 +44,7 @@ function RegisterInner() {
 
 export default function RegisterPage() {
   return (
-    <Suspense fallback={<div className="max-w-md mx-auto px-6 py-24 text-center text-ink/50 text-sm">Loading…</div>}>
+    <Suspense fallback={<div className="max-w-md mx-auto px-6 py-24 text-center text-ink/80 text-base">Loading…</div>}>
       <RegisterInner />
     </Suspense>
   );

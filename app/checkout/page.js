@@ -1,6 +1,8 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
+import { onImgError } from "@/lib/imgFallback";
 import { useStore, moneyFmt } from "@/lib/store";
 
 export default function CheckoutPage() {
@@ -92,16 +94,16 @@ export default function CheckoutPage() {
   }
 
   if (!hydrated || !currentUser) {
-    return <div className="max-w-md mx-auto px-6 py-24 text-center text-ink/50 text-sm">Checking your session…</div>;
+    return <div className="max-w-md mx-auto px-6 py-24 text-center text-ink/80 text-base">Checking your session…</div>;
   }
 
   if (items.length === 0) {
-    return <div className="max-w-3xl mx-auto px-6 py-24 text-center text-ink/60">Your cart is empty. <a href="/shop" className="text-oxblood underline">Go shopping</a></div>;
+    return <div className="max-w-3xl mx-auto px-6 py-24 text-center text-ink/80">Your bag is empty. <Link href="/shop" className="text-oxblood underline">Go shopping</Link></div>;
   }
 
   return (
     <div className="max-w-6xl mx-auto px-6 py-12">
-      <h1 className="font-display text-4xl mb-10">Checkout</h1>
+      <h1 className="page-title mb-10">Checkout</h1>
       <form onSubmit={handlePlaceOrder} className="grid lg:grid-cols-3 gap-10">
         <div className="lg:col-span-2 space-y-8">
           <div>
@@ -127,37 +129,37 @@ export default function CheckoutPage() {
                 <PayOption id="online" method={method} setMethod={setMethod} title={`Pay Online (${settings.paymentProvider === "razorpay" ? "Razorpay" : "Stripe"})`} desc="UPI, cards, netbanking & wallets" />
               )}
               {!settings.codEnabled && !settings.onlinePaymentEnabled && (
-                <div className="text-sm text-oxblood">No payment methods are currently enabled. Please contact support.</div>
+                <div className="text-base text-oxblood">No payment methods are currently enabled. Please contact support.</div>
               )}
             </div>
           </div>
 
-          {error && <div className="text-sm text-oxblood bg-oxblood/5 border border-oxblood/30 rounded-sm px-4 py-2">{error}</div>}
+          {error && <div className="text-base text-oxblood bg-oxblood/5 border border-oxblood/30 rounded-sm px-4 py-2">{error}</div>}
 
           <button
             type="submit"
             disabled={processing || (!settings.codEnabled && !settings.onlinePaymentEnabled)}
-            className="btn-primary w-full py-3.5 text-sm tracking-wide rounded-sm disabled:opacity-50"
+            className="btn-primary w-full py-3.5 disabled:opacity-50"
           >
-            {processing ? (method === "online" ? "Processing payment…" : "Placing order…") : `Place Order · ${moneyFmt(total)}`}
+            {processing ? (method === "online" ? "Processing payment…" : "Placing order…") : `Place order, ${moneyFmt(total)}`}
           </button>
         </div>
 
-        <div className="bg-parchment rounded-sm p-6 h-fit">
+        <div className="bg-parchment p-6 sm:p-7 h-fit">
           <h2 className="font-display text-2xl mb-5">Order Summary</h2>
           <div className="space-y-3 mb-4 max-h-64 overflow-auto pr-1">
             {items.map((i) => (
-              <div key={i.productId} className="flex gap-3 text-sm">
-                <img src={i.product.images[0]} className="w-12 h-12 rounded-sm object-cover" alt={i.product.name} />
+              <div key={i.productId} className="flex gap-3 text-base">
+                <img src={i.product.images[0]} onError={onImgError} className="w-14 h-14 object-cover" alt={i.product.name} />
                 <div className="flex-1">
                   <div>{i.product.name}</div>
-                  <div className="text-ink/50 text-xs">Qty {i.qty}</div>
+                  <div className="text-ink/80 text-xs">Qty {i.qty}</div>
                 </div>
                 <div>{moneyFmt(i.product.price * i.qty)}</div>
               </div>
             ))}
           </div>
-          <div className="space-y-2 text-sm border-t border-taupe pt-4">
+          <div className="space-y-2 text-base border-t border-taupe pt-4">
             <Row label="Subtotal" value={moneyFmt(subtotal)} />
             {discount > 0 && <Row label="Coupon discount" value={"-" + moneyFmt(discount)} />}
             <Row label="Shipping" value={shipping === 0 ? "Free" : moneyFmt(shipping)} />
@@ -174,13 +176,13 @@ export default function CheckoutPage() {
 
 function Input({ label, value, onChange, type = "text", className = "" }) {
   return (
-    <label className={`text-xs text-ink/60 ${className}`}>
+    <label className={`text-[15px] text-ink/80 ${className}`}>
       {label}
       <input
         type={type}
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        className="mt-1 w-full border border-taupe rounded-sm px-3 py-2 text-sm outline-none focus:border-oxblood bg-ivory block"
+        className="mt-1 w-full border border-taupe rounded-sm px-4 py-3 bg-ivory block"
       />
     </label>
   );
@@ -191,13 +193,13 @@ function PayOption({ id, method, setMethod, title, desc }) {
     <label className={`flex items-start gap-3 border rounded-sm px-4 py-3 cursor-pointer ${method === id ? "border-oxblood bg-oxblood/5" : "border-taupe"}`}>
       <input type="radio" name="pay" checked={method === id} onChange={() => setMethod(id)} className="mt-1 accent-oxblood" />
       <div>
-        <div className="text-sm font-medium">{title}</div>
-        <div className="text-xs text-ink/60">{desc}</div>
+        <div className="text-base font-medium">{title}</div>
+        <div className="text-[15px] text-ink/80">{desc}</div>
       </div>
     </label>
   );
 }
 
 function Row({ label, value }) {
-  return <div className="flex justify-between text-ink/70"><span>{label}</span><span>{value}</span></div>;
+  return <div className="flex justify-between text-ink/80"><span>{label}</span><span>{value}</span></div>;
 }

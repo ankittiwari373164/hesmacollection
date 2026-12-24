@@ -1,34 +1,32 @@
 import Link from "next/link";
 
+// Paste your profile links between the quotes and the names become clickable.
+const SOCIALS = [
+  { name: "Instagram", href: "" },
+  { name: "Facebook", href: "" },
+  { name: "YouTube", href: "" },
+];
+
 export default function Footer() {
   return (
-    <footer className="bg-ink text-ivory/80 mt-24">
-      <div className="max-w-7xl mx-auto px-6 py-14 grid grid-cols-2 md:grid-cols-5 gap-8">
+    <footer className="on-dark bg-night mt-20 sm:mt-28">
+      <div className="max-w-7xl mx-auto px-6 pt-16 pb-12 grid grid-cols-2 md:grid-cols-5 gap-x-8 gap-y-12">
         <div className="col-span-2">
-          <div className="flex items-center gap-3 mb-3">
-            <img src="/logo-400.png" alt="Hesma Collection" className="w-10 h-10 rounded-full object-cover" />
-            <div className="font-display text-2xl text-ivory">Hesma Collection</div>
-          </div>
-          <p className="text-sm leading-relaxed max-w-xs">
-            Anti-tarnish, everyday fine jewellery designed in-house — worn by thousands, made to last.
-          </p>
-          <div className="flex gap-3 mt-5">
-            {["IG", "FB", "YT"].map((s) => (
-              <span key={s} className="w-8 h-8 rounded-full border border-ivory/25 flex items-center justify-center text-[10px] tracking-wide">{s}</span>
+          <img src="/logo-400.png" alt="" className="w-24 h-24 rounded-full mb-5" />
+          <div className="font-display text-3xl mb-3">Hesma Collection</div>
+          <p className="text-ink/80 max-w-xs">Anti-tarnish, everyday fine jewellery designed in-house — worn by thousands, made to last.</p>
+          <div className="flex gap-5 mt-5 text-ink/80">
+            {SOCIALS.map((s) => (s.href
+              ? <a key={s.name} href={s.href} target="_blank" rel="noopener noreferrer" className="link">{s.name}</a>
+              : <span key={s.name}>{s.name}</span>
             ))}
           </div>
         </div>
-        <FooterCol title="Quick Links" links={[
-          ["Home", "/"], ["Shop All", "/shop"], ["About Us", "/about"], ["Contact", "/contact"],
-        ]} />
-        <FooterCol title="Help" links={[
-          ["Track Order", "/track-order"], ["Refund Policy", "/refund-policy"], ["Terms & Conditions", "/terms"], ["Privacy Policy", "/privacy-policy"],
-        ]} />
-        <FooterCol title="Account" links={[
-          ["My Account", "/account"], ["Wishlist", "/wishlist"], ["Cart", "/cart"], ["Admin Login", "/admin/login"], ["Clear Cache", "/clear-cache"],
-        ]} />
+        <FooterCol title="Quick links" links={[["Home", "/"], ["Shop all", "/shop"], ["About us", "/about"], ["Contact", "/contact"]]} />
+        <FooterCol title="Help" links={[["Track order", "/track-order"], ["Refund policy", "/refund-policy"], ["Terms & conditions", "/terms"], ["Privacy policy", "/privacy-policy"]]} />
+        <FooterCol title="Account" links={[["My account", "/account"], ["Wishlist", "/wishlist"], ["Bag", "/cart"], ["Admin login", "/admin/login"], ["Clear cache", "/clear-cache"]]} />
       </div>
-      <div className="border-t border-ivory/10 text-center text-xs py-5 text-ivory/50">
+      <div className="max-w-7xl mx-auto px-6 py-6 border-t border-taupe/50 text-ink/75 text-[15px]">
         © {new Date().getFullYear()} Hesma Collection. All rights reserved.
       </div>
     </footer>
@@ -38,10 +36,10 @@ export default function Footer() {
 function FooterCol({ title, links }) {
   return (
     <div>
-      <div className="eyebrow text-bronze-light mb-4">{title}</div>
-      <ul className="flex flex-col gap-2.5 text-sm">
+      <div className="font-display text-xl text-bronze-light mb-4">{title}</div>
+      <ul className="flex flex-col gap-2.5">
         {links.map(([label, href]) => (
-          <li key={href}><Link href={href} className="hover:text-ivory transition-colors">{label}</Link></li>
+          <li key={href}><Link href={href} className="text-ink/85 hover:text-ink hover:underline underline-offset-4">{label}</Link></li>
         ))}
       </ul>
     </div>

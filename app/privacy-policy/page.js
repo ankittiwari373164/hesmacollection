@@ -1,9 +1,9 @@
 export default function PrivacyPolicy() {
   return (
     <div className="max-w-3xl mx-auto px-6 py-16">
-      <h1 className="font-display text-4xl mb-8">Privacy Policy</h1>
-      <div className="space-y-6 text-sm text-ink/75 leading-relaxed">
-        <p>Last updated: August 2026. Hesma Collection ("we", "us") respects your privacy and is committed to protecting the personal data you share with us.</p>
+      <h1 className="page-title mb-8">Privacy Policy</h1>
+      <div className="space-y-6 text-base text-ink/80 leading-relaxed">
+        <p>Last updated: August 2026. Hesma Collection (&ldquo;we&rdquo;, &ldquo;us&rdquo;) respects your privacy and is committed to protecting the personal data you share with us.</p>
         <Section title="Information we collect">
           We collect information you provide directly — name, email, phone number, shipping address, and order history — as well as data collected automatically, such as browser type and pages visited, to improve our service.
         </Section>

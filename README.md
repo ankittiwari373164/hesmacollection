@@ -80,6 +80,8 @@ To accept real payments:
 - lucide-react (icons)
 
 ## Design
-- Palette and mark: adapted from the Hesma Collection logo — plum (`#5B2A63`) and warm gold (`#B98D3E`) accents on a soft lavender-tinted ivory background
-- Type: Fraunces (display) + Work Sans (body)
+- Palette: festive jewel colours — royal violet (`#4A0D6B`), rani pink (`#D4145A`) and marigold gold (`#FFC548`) on blush white. All tokens are at the top of `app/globals.css`; add the class `on-dark` to a section to flip them
+- Type: Yeseva One (display) + Outfit (body), self-hosted in `app/fonts`
+- Motion: everything hangs from or strings onto one beaded chain. `components/HeroPendant.js` (hero necklace), `components/Hang.js` + `lib/sway.js` (anything that swings), `lib/motion.js` (fly-to-bag). All of it respects the visitor's reduced-motion setting
+- Hero photo: `HERO_PHOTO` in `app/page.js`. Collection photos: `CATEGORIES` in `lib/seed.js`. Social links: `SOCIALS` in `components/Footer.js`
 - Mobile navigation: an app-style bottom tab bar (Home / Shop / Saved / Bag / Account), matching native app conventions on small screens

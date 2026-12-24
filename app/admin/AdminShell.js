@@ -37,7 +37,13 @@ export default function AdminShell({ children }) {
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 flex gap-8">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 flex flex-col md:flex-row gap-8">
+      <nav aria-label="Admin" className="md:hidden flex gap-2 overflow-x-auto scrollbar-hide -mx-4 px-4">
+        {NAV.map(({ href, label }) => (
+          <Link key={href} href={href} className={`shrink-0 px-4 py-2 rounded-full border ${pathname === href ? "bg-plum text-paper border-plum" : "border-taupe"}`}>{label}</Link>
+        ))}
+        <button onClick={() => { adminLogout(); router.push("/admin/login"); }} className="shrink-0 px-4 py-2 text-plum">Log out</button>
+      </nav>
       <aside className="w-56 shrink-0 hidden md:block">
         <div className="font-display text-xl mb-6">Hesma Admin</div>
         <nav className="space-y-1">

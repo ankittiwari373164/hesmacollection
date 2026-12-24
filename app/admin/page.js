@@ -65,7 +65,7 @@ function Stat({ label, value }) {
   return (
     <div className="bg-parchment rounded-sm p-5">
       <div className="text-xs text-ink/60 mb-1">{label}</div>
-      <div className="font-display text-2xl text-oxblood">{value}</div>
+      <div className="text-3xl font-semibold text-oxblood">{value}</div>
     </div>
   );
 }

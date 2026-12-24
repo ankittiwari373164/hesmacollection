@@ -1,8 +1,8 @@
 export default function TermsPage() {
   return (
     <div className="max-w-3xl mx-auto px-6 py-16">
-      <h1 className="font-display text-4xl mb-8">Terms &amp; Conditions</h1>
-      <div className="space-y-6 text-sm text-ink/75 leading-relaxed">
+      <h1 className="page-title mb-8">Terms &amp; Conditions</h1>
+      <div className="space-y-6 text-base text-ink/80 leading-relaxed">
         <p>By accessing or using the Hesma Collection website, you agree to be bound by these Terms &amp; Conditions.</p>
         <Section title="Use of the site">
           You must be at least 18 years old, or using this site under the supervision of a parent or guardian, to place an order.

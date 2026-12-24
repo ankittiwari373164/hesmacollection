@@ -10,11 +10,11 @@ export default function WishlistPage() {
 
   return (
     <div className="max-w-7xl mx-auto px-6 py-12">
-      <h1 className="font-display text-4xl mb-10">My Wishlist</h1>
+      <h1 className="page-title mb-10">My Wishlist</h1>
       {items.length === 0 ? (
         <div className="text-center py-16">
-          <p className="text-ink/60 mb-6">You haven&apos;t saved anything yet.</p>
-          <Link href="/shop" className="btn-primary px-6 py-3 text-sm rounded-sm">Explore jewellery</Link>
+          <p className="text-ink/80 mb-6">You haven&apos;t saved anything yet.</p>
+          <Link href="/shop" className="btn-primary px-6 py-3">Explore jewellery</Link>
         </div>
       ) : (
         <div className="grid grid-cols-2 md:grid-cols-4 gap-6">

@@ -1,21 +1,36 @@
 @import "tailwindcss";
 
+/* Fonts are self-hosted (SIL Open Font Licence, see app/fonts). */
+@font-face { font-family: "Yeseva One"; src: url("./fonts/yeseva-one-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Outfit"; src: url("./fonts/outfit-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "Outfit"; src: url("./fonts/outfit-latin-ext-wght-normal.woff2") format("woff2"); font-weight: 100 900; font-display: swap; unicode-range: U+0100-02BA, U+1E00-1E9F, U+20A0-20C0; }
+
+/* Festive jewel colours: royal violet, rani pink, marigold gold.
+   Older token names are kept so the admin panel keeps working. */
 :root {
-  --ivory: #FBF8F9;
-  --parchment: #F3E7EE;
-  --ink: #2E2233;
-  --taupe: #E6D6E4;
-  --bronze: #B98D3E;
-  --bronze-dark: #9C7530;
-  --bronze-light: #D9B876;
-  --oxblood: #5B2A63;
-  --oxblood-light: #7A4589;
-  --oxblood-dark: #401D48;
+  --ivory: #FFFBFC;
+  --parchment: #FFEFF5;
+  --orchid: #FFD3E3;       /* soft pink bands */
+  --ink: #2B0636;
+  --taupe: #EFC9DA;        /* lines and borders */
+  --bronze: #DE9A17;
+  --bronze-dark: #8F5A00;
+  --bronze-light: #FFC548; /* marigold gold */
+  --oxblood: #C2104F;
+  --oxblood-light: #D4145A;
+  --oxblood-dark: #8E0B3A;
+  /* never flip, even inside .on-dark */
+  --plum: #4A0D6B;         /* royal violet */
+  --rani: #D4145A;         /* rani pink: buttons, badges, offers */
+  --night: #2B0636;
+  --paper: #FFFBFC;
 }
 
 @theme inline {
+  --breakpoint-xs: 26rem;
   --color-ivory: var(--ivory);
   --color-parchment: var(--parchment);
+  --color-orchid: var(--orchid);
   --color-ink: var(--ink);
   --color-taupe: var(--taupe);
   --color-bronze: var(--bronze);
@@ -24,61 +39,126 @@
   --color-oxblood: var(--oxblood);
   --color-oxblood-light: var(--oxblood-light);
   --color-oxblood-dark: var(--oxblood-dark);
-  --font-display: "Fraunces", serif;
-  --font-body: "Work Sans", sans-serif;
+  --color-plum: var(--plum);
+  --color-paper: var(--paper);
+  --color-rani: var(--rani);
+  --color-night: var(--night);
+  --font-display: "Yeseva One", Georgia, serif;
+  --font-body: "Outfit", "Segoe UI", system-ui, sans-serif;
 }
 
-* { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
+/* The marigold band needs deeper accents to stay readable. */
+.on-gold { --oxblood: #8E0B3A; --bronze-dark: #5E3A00; }
 
-body {
-  background: var(--ivory);
+/* A dark band: flip the tokens and everything inside follows. */
+.on-dark {
+  --ink: #FFF3F8;
+  --bronze-dark: #FFC548;
+  --oxblood: #FFC548;
+  --taupe: #8145A3;
+  --parchment: #5C1B80;
   color: var(--ink);
-  font-family: var(--font-body), sans-serif;
 }
 
-.font-display { font-family: var(--font-display), serif; font-optical-sizing: auto; }
-::selection { background: var(--bronze-light); color: var(--ink); }
+@layer base {
+  html { scroll-behavior: smooth; scroll-padding-top: 140px; }
+  body { background: var(--ivory); color: var(--ink); font-family: var(--font-body); font-size: 1.0625rem; line-height: 1.55; }
+  h1, h2, h3 { text-wrap: balance; }
+  button:not(:disabled), select, label:has(input[type="radio"], input[type="checkbox"]) { cursor: pointer; }
+  input:not([type="checkbox"], [type="radio"], [type="range"]), select, textarea { background: #fff; transition: border-color .2s, box-shadow .2s; }
+  input:not([type="checkbox"], [type="radio"], [type="range"]):focus, select:focus, textarea:focus { border-color: var(--plum); box-shadow: 0 0 0 3px rgba(212, 20, 90, .16); outline: none; }
+}
+
+::selection { background: var(--bronze-light); color: var(--night); }
+a:focus-visible, button:focus-visible, input[type="range"]:focus-visible, input[type="radio"]:focus-visible, input[type="checkbox"]:focus-visible {
+  outline: 2px solid var(--oxblood-light); outline-offset: 3px;
+}
+.on-dark a:focus-visible, .on-dark button:focus-visible { outline-color: var(--bronze-light); }
 
 @media (max-width: 767px) {
-  body { padding-bottom: 64px; }
+  body { padding-bottom: calc(66px + env(safe-area-inset-bottom)); }
+  /* 16px stops iPhones zooming the page when a field is tapped */
+  input, select, textarea { font-size: 16px !important; }
 }
 
-a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
-  outline: 2px solid var(--oxblood);
-  outline-offset: 2px;
+@layer components {
+  .font-display, .page-title, .section-title { color: var(--heading, var(--plum)); }
+  .on-dark { --heading: var(--ink); }
+  .font-display { font-family: var(--font-display); font-weight: 400; }
+  .page-title { font-family: var(--font-display); font-size: clamp(2.1rem, 1.5rem + 2.4vw, 3.4rem); line-height: 1.05; }
+  .section-title { font-family: var(--font-display); font-size: clamp(1.75rem, 1.3rem + 1.8vw, 2.75rem); line-height: 1.08; }
+  .eyebrow { font-size: .95rem; color: var(--bronze-dark); }
+  .rule { height: 1px; background: var(--taupe); }
+  .link { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .3em; transition: text-underline-offset .25s; }
+  .link:hover { text-underline-offset: .5em; }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  * { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }
+/* ---------- buttons: cabochon-shaped, with a polish glint on hover ---------- */
+.btn-primary, .btn-outline { position: relative; overflow: hidden; border-radius: 999px; font-weight: 500; letter-spacing: 0; text-align: center; transition: background .25s, color .25s, border-color .25s, transform .15s; }
+.btn-primary { background: var(--rani); color: var(--paper); }
+.btn-primary::after { content: ""; position: absolute; inset: -40% auto -40% -30%; width: 22%; background: rgba(255, 255, 255, .34); filter: blur(7px); transform: rotate(18deg); }
+.btn-primary:hover { background: #B00D48; }
+.btn-primary:hover::after { left: 120%; transition: left .75s cubic-bezier(.3, .1, .3, 1); }
+.btn-outline { border: 1px solid currentColor; color: var(--ink); }
+.btn-outline:hover { background: var(--ink); color: var(--ivory); border-color: var(--ink); }
+.btn-primary:active, .btn-outline:active { transform: scale(.97); }
+.btn-primary:disabled, .btn-outline:disabled { opacity: .5; }
+.on-dark .btn-primary { background: #FFC548; color: var(--night); }
+.on-dark .btn-primary:hover { background: #FFD97F; }
+.on-dark .btn-outline:hover { color: var(--night); }
+
+/* ---------- things that hang (driven by lib/sway.js) ---------- */
+.hang { transform-origin: 50% 0; will-change: transform; }
+.thread { width: 1px; margin-inline: auto; background: var(--bronze); }
+.bead { border-radius: 50%; background: radial-gradient(circle at 34% 28%, #FFF6D6 0 8%, #FFC548 34%, #D08A0F 78%, #8F5A00); }
+.bead-pearl { background: radial-gradient(circle at 34% 28%, #fff 0 14%, #FFC2D8 46%, #D4145A 95%); }
+.bead-empty { background: none; box-shadow: inset 0 0 0 1px var(--bronze); opacity: .55; }
+.chain-line { background: radial-gradient(circle at 38% 32%, #FFF0BF 0 14%, #EFAA22 46%, #A86A05 60%, transparent 64%) 0 0 / 8px 8px repeat-x; height: 8px; }
+
+.tag { clip-path: polygon(22% 0, 78% 0, 100% 17%, 100% 100%, 0 100%, 0 17%); mask: radial-gradient(circle 7px at 50% 22px, transparent 96%, #000); }
+
+/* photos open like a locket as they scroll into view */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .locket { animation: locket linear both; animation-timeline: view(); animation-range: entry 15% cover 38%; }
+  }
+  @keyframes locket { from { clip-path: circle(34% at 50% 50%); } to { clip-path: circle(75% at 50% 50%); } }
+
+  .rise > span { display: block; overflow: hidden; padding-bottom: .12em; margin-bottom: -.12em; }
+  .rise > span > span { display: block; animation: rise .9s cubic-bezier(.2, .75, .2, 1) both; animation-delay: calc(var(--i) * 90ms); }
+  @keyframes rise { from { transform: translateY(105%); } }
+
+  .pop { animation: pop .45s cubic-bezier(.3, 1.6, .5, 1); }
+  @keyframes pop { 0% { transform: scale(.6); } 60% { transform: scale(1.25); } }
+  .drawer { animation: drawer .35s cubic-bezier(.2, .8, .2, 1); }
+  @keyframes drawer { from { transform: translateX(-100%); } }
+  .fade { animation: fade .3s ease; }
+  @keyframes fade { from { opacity: 0; } }
+  .toast { animation: toast .45s cubic-bezier(.2, 1.2, .4, 1); }
+  @keyframes toast { from { transform: translateY(24px); opacity: 0; } }
+  .string-on { animation: string-on .55s cubic-bezier(.2, .9, .3, 1.1) both; animation-delay: calc(var(--i) * 45ms); }
+  @keyframes string-on { from { transform: translateX(60px); opacity: 0; } }
 }
 
-.eyebrow {
-  letter-spacing: 0.28em;
-  text-transform: uppercase;
-  font-size: 0.7rem;
-  color: var(--bronze-dark);
+/* underline that grows from the left in the desktop menu */
+.nav-link { background: linear-gradient(var(--bronze), var(--bronze)) 0 100% / 0 2px no-repeat; transition: background-size .3s; padding-block: .3rem; }
+.nav-link:hover, .nav-link[aria-current] { background-size: 100% 2px; }
+
+/* add-to-bag control on cards: slides up with a mouse, always there on touch */
+@media (hover: hover) {
+  .card-add { transform: translateY(101%); transition: transform .3s cubic-bezier(.2, .8, .2, 1); }
+  .group:hover .card-add, .card-add:focus-visible { transform: none; }
+  .card-add-touch { display: none; }
 }
+@media (hover: none) { .card-add { display: none; } }
 
-.rule { height: 1px; background: linear-gradient(to right, transparent, var(--bronze-light), transparent); }
-
-.bangle-divider { display:flex; align-items:center; justify-content:center; gap: 10px; margin: 0 auto; }
-.bangle-divider span { width: 22px; height: 22px; border-radius: 9999px; border: 1.5px solid var(--bronze); }
-.bangle-divider span:nth-child(2) { width: 30px; height: 30px; border-color: var(--oxblood); }
-
-.btn-primary { background: var(--oxblood); color: var(--ivory); transition: background 0.25s ease, transform 0.2s ease; }
-.btn-primary:hover { background: var(--oxblood-light); }
-.btn-primary:active { transform: scale(0.98); }
-
-.btn-outline { border: 1px solid var(--ink); color: var(--ink); transition: all 0.25s ease; }
-.btn-outline:hover { background: var(--ink); color: var(--ivory); }
-
-.card-hover { transition: transform 0.35s ease, box-shadow 0.35s ease; }
-.card-hover:hover { transform: translateY(-4px); box-shadow: 0 18px 40px -20px rgba(91,42,99,0.35); }
-
+.card-hover { transition: transform .35s; }
+.card-hover:hover { transform: translateY(-4px); }
 .line-clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-
 table { border-collapse: collapse; }
-
 .scrollbar-hide::-webkit-scrollbar { display: none; }
 .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
+}

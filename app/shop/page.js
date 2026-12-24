@@ -1,19 +1,34 @@
 "use client";
 import { Suspense, useMemo, useState } from "react";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { CATEGORIES } from "@/lib/seed";
 import ProductCard from "@/components/ProductCard";
-import { useStore } from "@/lib/store";
+import { useStore, moneyFmt } from "@/lib/store";
 
 function ShopInner() {
   const params = useSearchParams();
-  const initialCategory = params.get("category") || "all";
-  const initialQ = params.get("q") || "";
+  const urlQ = params.get("q") || "";
+  // A new search from the header starts fresh; everything else keeps its place.
+  return <Shop key={urlQ} initialQ={urlQ} category={params.get("category") || "all"} />;
+}
+
+function Shop({ initialQ, category }) {
+  const router = useRouter();
   const products = useStore((s) => s.products);
-  const [category, setCategory] = useState(initialCategory);
   const [q, setQ] = useState(initialQ);
   const [sort, setSort] = useState("featured");
-  const [maxPrice, setMaxPrice] = useState(3000);
+  const [limit, setLimit] = useState(null); // null = no price limit chosen
+
+  const ceiling = useMemo(() => Math.max(1000, Math.ceil(Math.max(0, ...products.map((p) => p.price)) / 100) * 100), [products]);
+  const maxPrice = limit ?? ceiling;
+
+  // The category lives in the address, so menu links, Back and sharing all work.
+  function setCategory(slug) {
+    const next = new URLSearchParams();
+    if (initialQ) next.set("q", initialQ);
+    if (slug !== "all") next.set("category", slug);
+    router.push(`/shop${next.size ? `?${next}` : ""}`, { scroll: false });
+  }
 
   const filtered = useMemo(() => {
     let list = products.filter((p) => (category === "all" ? true : p.category === category));
@@ -25,63 +40,62 @@ function ShopInner() {
     return list;
   }, [products, category, q, sort, maxPrice]);
 
-  const categoryName = CATEGORIES.find((c) => c.slug === category)?.name;
+  const all = [{ slug: "all", name: "All jewellery" }, ...CATEGORIES];
+  const title = all.find((c) => c.slug === category)?.name || "All jewellery";
+  const reset = () => { setQ(""); setLimit(null); router.push("/shop", { scroll: false }); };
 
   return (
-    <div className="max-w-7xl mx-auto px-6 py-12">
-      <div className="mb-8">
-        <div className="eyebrow mb-2">Shop</div>
-        <h1 className="font-display text-4xl">{categoryName || "All Jewellery"}</h1>
+    <div>
+      <div className="on-dark bg-plum">
+        <div className="max-w-7xl mx-auto px-6 py-10 sm:py-16"><h1 className="page-title">{title}</h1></div>
       </div>
 
-      <div className="flex flex-col lg:flex-row gap-10">
-        <aside className="lg:w-64 shrink-0 space-y-8">
+      <div className="max-w-7xl mx-auto px-6 py-8 sm:py-12 flex flex-col lg:flex-row gap-8 lg:gap-14">
+        <aside className="lg:w-60 shrink-0 min-w-0 space-y-7">
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search products" aria-label="Search products" className="w-full border border-taupe rounded-full px-5 py-2.5" />
           <div>
-            <div className="text-xs eyebrow mb-3">Search</div>
-            <input
-              value={q}
-              onChange={(e) => setQ(e.target.value)}
-              placeholder="Search products"
-              className="w-full border border-taupe rounded-sm px-3 py-2 text-sm outline-none focus:border-oxblood"
-            />
-          </div>
-          <div>
-            <div className="text-xs eyebrow mb-3">Category</div>
-            <ul className="space-y-2 text-sm">
-              <li>
-                <button onClick={() => setCategory("all")} className={category === "all" ? "text-oxblood font-medium" : "text-ink/70 hover:text-ink"}>
-                  All categories
-                </button>
-              </li>
-              {CATEGORIES.map((c) => (
-                <li key={c.slug}>
-                  <button onClick={() => setCategory(c.slug)} className={category === c.slug ? "text-oxblood font-medium" : "text-ink/70 hover:text-ink"}>
-                    {c.name}
-                  </button>
-                </li>
-              ))}
+            <h2 className="font-display text-xl mb-3 hidden lg:block">Category</h2>
+            {/* a swipeable strip on phones, a list on larger screens */}
+            <ul className="flex lg:flex-col gap-2 lg:gap-0.5 overflow-x-auto scrollbar-hide -mx-6 px-6 lg:mx-0 lg:px-0">
+              {all.map((c) => {
+                const on = category === c.slug;
+                return (
+                  <li key={c.slug} className="shrink-0">
+                    <button onClick={() => setCategory(c.slug)} aria-pressed={on}
+                      className={`flex items-center text-left whitespace-nowrap lg:whitespace-normal rounded-full border px-4 py-2 lg:border-0 lg:px-0 lg:py-1.5 transition-colors ${on ? "bg-rani text-paper border-rani lg:bg-transparent lg:text-rani lg:font-semibold" : "border-taupe text-ink/85 hover:text-rani"}`}>
+                      <span aria-hidden="true" className={`bead hidden lg:block h-2.5 shrink-0 transition-all duration-300 ${on ? "w-2.5 mr-2.5" : "w-0 mr-0"}`} />
+                      {c.name}
+                    </button>
+                  </li>
+                );
+              })}
             </ul>
           </div>
-          <div>
-            <div className="text-xs eyebrow mb-3">Max price: ₹{maxPrice}</div>
-            <input type="range" min={300} max={3000} step={100} value={maxPrice} onChange={(e) => setMaxPrice(Number(e.target.value))} className="w-full accent-oxblood" />
-          </div>
+          <label className="block">
+            <span className="block mb-2">Up to <b className="font-semibold">{moneyFmt(maxPrice)}</b></span>
+            <input type="range" min={300} max={ceiling} step={100} value={maxPrice} onChange={(e) => setLimit(Number(e.target.value))} className="w-full accent-rani" />
+          </label>
         </aside>
 
-        <div className="flex-1">
+        <div className="flex-1 min-w-0">
           <div className="flex justify-between items-center mb-6">
-            <span className="text-sm text-ink/60">{filtered.length} products</span>
-            <select value={sort} onChange={(e) => setSort(e.target.value)} className="border border-taupe rounded-sm text-sm px-3 py-2 outline-none">
+            <span role="status" className="text-ink/75">{filtered.length} {filtered.length === 1 ? "product" : "products"}</span>
+            <select value={sort} onChange={(e) => setSort(e.target.value)} aria-label="Sort products" className="border border-taupe rounded-full px-4 py-2">
               <option value="featured">Featured</option>
-              <option value="price-asc">Price: Low to High</option>
-              <option value="price-desc">Price: High to Low</option>
-              <option value="rating">Top Rated</option>
+              <option value="price-asc">Price: low to high</option>
+              <option value="price-desc">Price: high to low</option>
+              <option value="rating">Top rated</option>
             </select>
           </div>
-          {filtered.length === 0 ? (
-            <div className="text-center py-24 text-ink/50">No products match your filters. Try widening your search.</div>
+          {products.length === 0 ? (
+            <div className="text-center py-24 text-ink/75">Loading the latest collection…</div>
+          ) : filtered.length === 0 ? (
+            <div className="text-center py-24">
+              <p className="font-display text-2xl mb-5">Nothing matches those filters</p>
+              <button onClick={reset} className="btn-outline px-6 py-2.5">Show all jewellery</button>
+            </div>
           ) : (
-            <div className="grid grid-cols-2 md:grid-cols-3 gap-6">
+            <div key={`${category}-${sort}`} className="fade grid grid-cols-2 md:grid-cols-3 gap-x-4 sm:gap-x-6 gap-y-9">
               {filtered.map((p) => <ProductCard key={p.id} product={p} />)}
             </div>
           )}
@@ -93,7 +107,7 @@ function ShopInner() {
 
 export default function ShopPage() {
   return (
-    <Suspense fallback={<div className="max-w-7xl mx-auto px-6 py-24 text-center text-ink/50">Loading…</div>}>
+    <Suspense fallback={<div className="max-w-7xl mx-auto px-6 py-24 text-center text-ink/75">Loading…</div>}>
       <ShopInner />
     </Suspense>
   );

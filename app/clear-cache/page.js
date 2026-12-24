@@ -21,19 +21,19 @@ export default function ClearCachePage() {
       {done ? (
         <>
           <CheckCircle2 className="mx-auto text-oxblood mb-5" size={40} />
-          <h1 className="font-display text-3xl mb-2">Cache cleared</h1>
-          <p className="text-ink/60 text-sm">Taking you back to the homepage with a clean slate…</p>
+          <h1 className="page-title mb-2">Cache cleared</h1>
+          <p className="text-ink/80 text-base">Taking you back to the homepage with a clean slate…</p>
         </>
       ) : (
         <>
           <RefreshCcw className="mx-auto text-bronze mb-5" size={36} />
-          <h1 className="font-display text-3xl mb-3">Clear site data</h1>
-          <p className="text-ink/60 text-sm mb-8 leading-relaxed">
-            If you're seeing outdated products, an incorrect cart, or anything else that looks wrong,
+          <h1 className="page-title mb-3">Clear site data</h1>
+          <p className="text-ink/80 text-base mb-8 leading-relaxed">
+            If you&apos;re seeing outdated products, an incorrect cart, or anything else that looks wrong,
             this will reset your saved cart, wishlist, and login on this device, then reload the site fresh.
-            It won't affect your account or orders — those live on the server.
+            It won&apos;t affect your account or orders — those live on the server.
           </p>
-          <button onClick={handleClear} className="btn-primary px-8 py-3 text-sm tracking-wide rounded-sm">
+          <button onClick={handleClear} className="btn-primary px-8 py-3">
             Clear cache & reload
           </button>
         </>
