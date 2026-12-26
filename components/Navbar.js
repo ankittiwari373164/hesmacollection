@@ -90,7 +90,16 @@ export default function Navbar() {
             </form>
             <nav className="flex flex-col">
               {CATEGORIES.map((c) => (
-                <Link key={c.slug} href={`/shop?category=${c.slug}`} onClick={() => setOpen(false)} className="font-display text-2xl py-1.5">{shortName(c)}</Link>
+                <div key={c.slug}>
+                  <Link href={`/shop?category=${c.slug}`} onClick={() => setOpen(false)} className="block font-display text-2xl py-1.5">{shortName(c)}</Link>
+                  {c.children && (
+                    <div className="ml-1 mb-1 pl-4 border-l-2 border-bronze-light flex flex-col">
+                      {c.children.map((k) => (
+                        <Link key={k.slug} href={`/shop?category=${k.slug}`} onClick={() => setOpen(false)} className="py-2 text-lg">{k.name}</Link>
+                      ))}
+                    </div>
+                  )}
+                </div>
               ))}
               <div className="rule my-5" />
               {[["Shop all", "/shop"], ["About", "/about"], ["Contact", "/contact"], ["Track order", "/track-order"]].map(([l, h]) => (
@@ -104,13 +113,28 @@ export default function Navbar() {
   );
 }
 
+// Left out of the desktop menu bar until there is room for every name.
+const WIDE_ONLY = ["chains", "four-leaf", "mens"];
+
 function CategoryNav() {
   const current = useSearchParams().get("category");
   return (
-    <nav aria-label="Categories" className="hidden lg:flex justify-center items-center gap-6 xl:gap-8 h-11 pb-1.5 px-6 text-base whitespace-nowrap">
-      {CATEGORIES.map((c, i) => (
-        <Link key={c.slug} href={`/shop?category=${c.slug}`} aria-current={current === c.slug ? "page" : undefined} className={`nav-link ${i > 6 ? "hidden xl:block" : ""}`}>{shortName(c)}</Link>
-      ))}
+    <nav aria-label="Categories" className="hidden lg:flex justify-center items-center gap-5 h-11 pb-1.5 px-6 text-[15px] whitespace-nowrap">
+      {CATEGORIES.map((c) => {
+        const here = current === c.slug || c.children?.some((k) => k.slug === current);
+        return (
+          <div key={c.slug} className={`relative group ${WIDE_ONLY.includes(c.slug) ? "hidden xl:block" : ""}`}>
+            <Link href={`/shop?category=${c.slug}`} aria-current={here ? "page" : undefined} onClick={(e) => e.currentTarget.blur()} className="nav-link">{shortName(c)}</Link>
+            {c.children && (
+              <div className="absolute right-0 top-full pt-2 invisible opacity-0 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100 transition-opacity">
+                <div className="bg-ivory border border-taupe py-2 min-w-44">
+                  {c.children.map((k) => <Link key={k.slug} href={`/shop?category=${k.slug}`} onClick={(e) => e.currentTarget.blur()} className="block px-5 py-2 hover:bg-parchment hover:text-oxblood">{k.name}</Link>)}
+                </div>
+              </div>
+            )}
+          </div>
+        );
+      })}
       <Link href="/shop" className="nav-link">Shop all</Link>
     </nav>
   );

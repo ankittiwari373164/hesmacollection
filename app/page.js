@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { CATEGORIES, BUNDLES, HERO_SLIDE } from "@/lib/seed";
+import { CATEGORIES, inCategory, BUNDLES, HERO_SLIDE } from "@/lib/seed";
 import ProductCard from "@/components/ProductCard";
 import ResponsiveRow, { THREE_UP } from "@/components/ResponsiveRow";
 import HeroPendant from "@/components/HeroPendant";
@@ -62,7 +62,7 @@ function Feature({ id, slug, title, note, products, flip }) {
 
 export default function Home() {
   const products = useStore((s) => s.products);
-  const byCat = (slug, n = 6) => products.filter((p) => p.category === slug).slice(0, n);
+  const byCat = (slug, n = 6) => products.filter((p) => inCategory(p, slug)).slice(0, n);
   const buy1get2 = products.filter((p) => p.buy1get2).slice(0, 4);
   const newArrivals = products.filter((p) => p.newArrival).slice(0, 4);
   const featured = products.filter((p) => p.featured).slice(0, 4);
@@ -180,6 +180,7 @@ export default function Home() {
 
       <div className={`${wrap} ${gap} py-16 sm:py-24`}>
         {products.length > 0 && <Shelf id="section-6" title="New arrivals" note="Fresh in" href="/shop" products={newArrivals.length ? newArrivals : featured} />}
+        {byCat("phone-accessories").length > 0 && <Shelf id="section-14" title="Phone accessories" note="Crystal charms and slings for your phone" href="/shop?category=phone-accessories" products={[...byCat("phone-charms", 4), ...byCat("phone-slings", 4)]} />}
         {byCat("earrings").length > 0 && <Feature id="section-7" flip slug="earrings" title="Anti-tarnish earrings" note="Sparkle daily" products={byCat("earrings")} />}
         {byCat("necklaces").length > 0 && <Shelf id="section-8" title="Necklaces" note="Because your neck deserves it" href="/shop?category=necklaces" products={byCat("necklaces")} />}
         {byCat("rings").length > 0 && <Feature id="section-9" slug="rings" title="Rings" note="A little reminder to love yourself" products={byCat("rings")} />}
@@ -190,7 +191,7 @@ export default function Home() {
       {byCat("gift-hampers").length > 0 && (
         <div className="on-gold bg-bronze-light">
           <div className={`${wrap} py-16 sm:py-24`}>
-            <Feature id="section-12" flip slug="gift-hampers" title="Gift hampers" note="Gifting made easy" products={byCat("gift-hampers")} />
+            <Feature id="section-12" flip slug="gift-hampers" title="Gift hampers" note="Gifting made easy" products={byCat("gift-hampers", 12)} />
           </div>
         </div>
       )}

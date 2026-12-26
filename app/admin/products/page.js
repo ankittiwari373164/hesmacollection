@@ -1,12 +1,12 @@
 "use client";
 import { useRef, useState } from "react";
 import { useStore, moneyFmt } from "@/lib/store";
-import { CATEGORIES } from "@/lib/seed";
+import { PRODUCT_CATEGORIES } from "@/lib/seed";
 import { uploadProductImages } from "@/lib/uploadImage";
 import { onImgError } from "@/lib/imgFallback";
 import { Pencil, Trash2, Plus, X, Upload, GripVertical } from "lucide-react";
 
-const BLANK = { name: "", category: CATEGORIES[0].slug, price: "", mrp: "", images: [], description: "", stock: 20, featured: false, newArrival: false, buy1get2: false };
+const BLANK = { name: "", category: PRODUCT_CATEGORIES[0].slug, price: "", mrp: "", images: [], description: "", stock: 20, featured: false, newArrival: false, buy1get2: false };
 
 export default function AdminProductsPage() {
   const products = useStore((s) => s.products);
@@ -86,7 +86,7 @@ export default function AdminProductsPage() {
           <div>
             <label className="text-xs text-ink/60">Category</label>
             <select value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} className="mt-1 w-full border border-taupe rounded-sm px-3 py-2 text-sm bg-white">
-              {CATEGORIES.map((c) => <option key={c.slug} value={c.slug}>{c.name}</option>)}
+              {PRODUCT_CATEGORIES.map((c) => <option key={c.slug} value={c.slug}>{c.name}</option>)}
             </select>
           </div>
           <TextField label="Price (₹)" type="number" value={form.price} onChange={(v) => setForm({ ...form, price: v })} required />

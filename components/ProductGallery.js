@@ -62,7 +62,7 @@ export default function ProductGallery({ images, alt }) {
             aria-label="Zoom photo"
             onKeyDown={(e) => { if (e.key === "Enter") setLightbox(true); }}
           >
-            <img key={active} data-main src={pics[active]} onError={onImgError} alt={alt} className="fade w-full aspect-square object-cover" />
+            <img key={active} data-main src={pics[active]} onError={onImgError} alt={alt} className="fade w-full aspect-square object-contain" />
             {/* Desktop hover-zoom magnifier */}
             <div
               className="hidden md:block absolute inset-0 pointer-events-none bg-no-repeat"

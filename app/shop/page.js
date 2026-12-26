@@ -1,7 +1,7 @@
 "use client";
-import { Suspense, useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { CATEGORIES } from "@/lib/seed";
+import { CATEGORIES, findCategory, inCategory } from "@/lib/seed";
 import ProductCard from "@/components/ProductCard";
 import { useStore, moneyFmt } from "@/lib/store";
 
@@ -14,6 +14,13 @@ function ShopInner() {
 
 function Shop({ initialQ, category }) {
   const router = useRouter();
+  const stripRef = useRef(null);
+  // On phones, slide the category strip along to the one that is open.
+  useEffect(() => {
+    const strip = stripRef.current;
+    const chip = strip?.querySelector('[aria-pressed="true"]');
+    if (chip) strip.scrollLeft += chip.getBoundingClientRect().left - strip.getBoundingClientRect().left - 24;
+  }, [category]);
   const products = useStore((s) => s.products);
   const [q, setQ] = useState(initialQ);
   const [sort, setSort] = useState("featured");
@@ -31,7 +38,7 @@ function Shop({ initialQ, category }) {
   }
 
   const filtered = useMemo(() => {
-    let list = products.filter((p) => (category === "all" ? true : p.category === category));
+    let list = products.filter((p) => (category === "all" ? true : inCategory(p, category)));
     if (q) list = list.filter((p) => p.name.toLowerCase().includes(q.toLowerCase()));
     list = list.filter((p) => p.price <= maxPrice);
     if (sort === "price-asc") list = [...list].sort((a, b) => a.price - b.price);
@@ -41,7 +48,7 @@ function Shop({ initialQ, category }) {
   }, [products, category, q, sort, maxPrice]);
 
   const all = [{ slug: "all", name: "All jewellery" }, ...CATEGORIES];
-  const title = all.find((c) => c.slug === category)?.name || "All jewellery";
+  const title = findCategory(category)?.name || "All jewellery";
   const reset = () => { setQ(""); setLimit(null); router.push("/shop", { scroll: false }); };
 
   return (
@@ -56,11 +63,11 @@ function Shop({ initialQ, category }) {
           <div>
             <h2 className="font-display text-xl mb-3 hidden lg:block">Category</h2>
             {/* a swipeable strip on phones, a list on larger screens */}
-            <ul className="flex lg:flex-col gap-2 lg:gap-0.5 overflow-x-auto scrollbar-hide -mx-6 px-6 lg:mx-0 lg:px-0">
-              {all.map((c) => {
+            <ul ref={stripRef} className="flex lg:flex-col gap-2 lg:gap-0.5 overflow-x-auto scrollbar-hide -mx-6 px-6 lg:mx-0 lg:px-0">
+              {all.flatMap((c) => [c, ...(c.children || []).map((k) => ({ ...k, child: true }))]).map((c) => {
                 const on = category === c.slug;
                 return (
-                  <li key={c.slug} className="shrink-0">
+                  <li key={c.slug} className={`shrink-0 ${c.child ? "lg:pl-5" : ""}`}>
                     <button onClick={() => setCategory(c.slug)} aria-pressed={on}
                       className={`flex items-center text-left whitespace-nowrap lg:whitespace-normal rounded-full border px-4 py-2 lg:border-0 lg:px-0 lg:py-1.5 transition-colors ${on ? "bg-rani text-paper border-rani lg:bg-transparent lg:text-rani lg:font-semibold" : "border-taupe text-ink/85 hover:text-rani"}`}>
                       <span aria-hidden="true" className={`bead hidden lg:block h-2.5 shrink-0 transition-all duration-300 ${on ? "w-2.5 mr-2.5" : "w-0 mr-0"}`} />
@@ -73,7 +80,7 @@ function Shop({ initialQ, category }) {
           </div>
           <label className="block">
             <span className="block mb-2">Up to <b className="font-semibold">{moneyFmt(maxPrice)}</b></span>
-            <input type="range" min={300} max={ceiling} step={100} value={maxPrice} onChange={(e) => setLimit(Number(e.target.value))} className="w-full accent-rani" />
+            <input type="range" min={100} max={ceiling} step={100} value={maxPrice} onChange={(e) => setLimit(Number(e.target.value))} className="w-full accent-rani" />
           </label>
         </aside>
 

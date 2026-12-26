@@ -7,7 +7,7 @@ import { Heart, Star, Truck, ShieldCheck, RotateCcw } from "lucide-react";
 import Link from "next/link";
 import ProductGallery from "@/components/ProductGallery";
 import ResponsiveRow from "@/components/ResponsiveRow";
-import { CATEGORIES } from "@/lib/seed";
+import { findCategory } from "@/lib/seed";
 import { flyToBag } from "@/lib/motion";
 
 export default function ProductPage({ params }) {
@@ -56,7 +56,7 @@ export default function ProductPage({ params }) {
   return (
     <div className="max-w-7xl mx-auto px-6 py-6 sm:py-10">
       <div className="text-[15px] text-ink/75 mb-6 sm:mb-8">
-        <Link href="/shop">Shop</Link> / <Link href={`/shop?category=${product.category}`} className="hover:underline">{CATEGORIES.find((c) => c.slug === product.category)?.name || product.category}</Link> / <span className="text-ink">{product.name}</span>
+        <Link href="/shop">Shop</Link> / <Link href={`/shop?category=${product.category}`} className="hover:underline">{findCategory(product.category)?.name || product.category}</Link> / <span className="text-ink">{product.name}</span>
       </div>
 
       <div className="grid md:grid-cols-2 gap-8 lg:gap-16 items-start">
