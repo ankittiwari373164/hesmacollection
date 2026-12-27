@@ -9,6 +9,15 @@ export default function AdminOrdersPage() {
   const fetchOrders = useStore((s) => s.fetchOrders);
   const updateOrderStatus = useStore((s) => s.updateOrderStatus);
   const [expanded, setExpanded] = useState(null);
+  const [notes, setNotes] = useState({}); // order id -> result of the last change
+
+  async function changeStatus(o, status) {
+    if (status !== "Placed" && !window.confirm(`Mark #${o.id} as ${status}? The customer will get an email.`)) return;
+    setNotes((n) => ({ ...n, [o.id]: "Saving…" }));
+    const r = await updateOrderStatus(o.id, status);
+    const note = !r.ok ? `Not saved: ${r.message}` : r.email === "sent" ? `Saved. Email sent to ${o.shipping.email}.` : r.email === "failed" ? `Saved, but the email was not sent: ${r.message}` : "Saved.";
+    setNotes((n) => ({ ...n, [o.id]: note }));
+  }
 
   useEffect(() => { fetchOrders(); }, [fetchOrders]);
 
@@ -28,12 +37,13 @@ export default function AdminOrdersPage() {
               <select
                 value={o.status}
                 onClick={(e) => e.stopPropagation()}
-                onChange={(e) => updateOrderStatus(o.id, e.target.value)}
+                onChange={(e) => changeStatus(o, e.target.value)}
                 className="border border-taupe rounded-sm text-xs px-2 py-1 bg-white"
               >
                 {STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
               </select>
             </button>
+            {notes[o.id] && <p role="status" className="px-5 pb-3 text-sm">{notes[o.id]}</p>}
             {expanded === o.id && (
               <div className="border-t border-taupe px-5 py-4 text-sm space-y-3 bg-parchment/50">
                 <div>

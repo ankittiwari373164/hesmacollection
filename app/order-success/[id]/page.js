@@ -23,7 +23,10 @@ export default function OrderSuccessPage({ params }) {
       </div>
       <h1 className="page-title mb-3">Thank you, your order is confirmed</h1>
       <p className="text-ink/80 mb-8">
-        Order <b>#{order.id}</b> has been placed. A confirmation has been sent to {order.shipping.email}.
+        Order <b>#{order.id}</b> has been placed.{" "}
+        {order.emailed === undefined ? `We're emailing the details to ${order.shipping.email}.`
+          : order.emailed ? `We've emailed the details to ${order.shipping.email}.`
+          : "Please note your order number. You will need it to track your order."}
       </p>
       <div className="bg-parchment p-6 sm:p-7 text-left space-y-3 mb-10">
         {order.items.map((it) => (

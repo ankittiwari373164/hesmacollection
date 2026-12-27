@@ -99,6 +99,14 @@ export default function AdminSettingsPage() {
       </form>
 
       <section className="mt-12 pt-8 border-t border-taupe">
+        <h2 className="font-display text-xl mb-2">Email</h2>
+        <p className="text-sm text-ink/70 mb-4 max-w-lg">
+          Customers get an email when they order and when you change the order status. You get one for each new order and contact message.
+        </p>
+        <TestEmailButton />
+      </section>
+
+      <section className="mt-12 pt-8 border-t border-taupe">
         <h2 className="font-display text-xl mb-2 text-oxblood">Danger Zone</h2>
         <p className="text-xs text-ink/60 mb-4 max-w-lg leading-relaxed">
           Clears your cart, wishlist, and saved login on this browser, then reloads. Useful if the storefront
@@ -106,6 +114,23 @@ export default function AdminSettingsPage() {
         </p>
         <ClearCacheButton />
       </section>
+    </div>
+  );
+}
+
+function TestEmailButton() {
+  const [note, setNote] = useState("");
+  async function send() {
+    setNote("Sending…");
+    try {
+      const j = await (await fetch("/api/admin/test-email", { method: "POST" })).json();
+      setNote(j.ok ? `Test email sent to ${j.to}.` : `Not sent. ${j.message}`);
+    } catch { setNote("Not sent. Could not reach the server."); }
+  }
+  return (
+    <div className="flex flex-wrap items-center gap-4">
+      <button type="button" onClick={send} disabled={note === "Sending…"} className="btn-outline px-5 py-2.5 text-sm">Send test email</button>
+      <span role="status" className="text-sm">{note}</span>
     </div>
   );
 }

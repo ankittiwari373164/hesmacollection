@@ -54,6 +54,7 @@ create table if not exists orders (
   total          numeric not null,
   coupon         text,
   status         text not null default 'Placed',
+  confirmation_sent_at timestamptz,                  -- set once the order emails go out
   created_at     timestamptz not null default now()
 );
 

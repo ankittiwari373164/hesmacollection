@@ -8,18 +8,23 @@ export default function ContactPage() {
   const [form, setForm] = useState({ name: "", email: "", message: "" });
   const [sent, setSent] = useState(false);
   const [sending, setSending] = useState(false);
+  const [error, setError] = useState("");
 
   async function handleSubmit(e) {
     e.preventDefault();
     setSending(true);
+    setSent(false);
+    setError("");
     try {
-      await fetch("/api/contact", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(form) });
+      const res = await fetch("/api/contact", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(form) });
+      const json = await res.json();
+      if (!json.ok) throw new Error(json.message);
+      setSent(true);
+      setForm({ name: "", email: "", message: "" });
     } catch (err) {
-      // Non-fatal — the user still gets a confirmation; message just wasn't persisted.
+      setError(err.message || "We could not send your message. Please try again.");
     }
     setSending(false);
-    setSent(true);
-    setForm({ name: "", email: "", message: "" });
   }
 
   return (
@@ -49,6 +54,7 @@ export default function ContactPage() {
 
       <form onSubmit={handleSubmit} className="bg-orchid p-6 sm:p-10 space-y-4 self-start">
         {sent && <div className="text-base text-green-700 bg-green-50 border border-green-200 rounded-sm px-3 py-2">Thanks — your message has been sent. We&apos;ll get back to you soon.</div>}
+        {error && <p role="alert" className="text-oxblood">{error}</p>}
         <input required placeholder="Your name" aria-label="Your name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className="w-full border border-taupe rounded-sm px-4 py-3 bg-white" />
         <input required type="email" placeholder="Email address" aria-label="Email address" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} className="w-full border border-taupe rounded-sm px-4 py-3 bg-white" />
         <textarea required placeholder="Your message" aria-label="Your message" rows={5} value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} className="w-full border border-taupe rounded-sm px-4 py-3 bg-white" />
