@@ -36,7 +36,7 @@ The app can run in two modes:
 
 **Local demo mode (default, no setup needed)** — if no Supabase environment variables are set, all data (products, cart, wishlist, accounts, orders, coupons, settings) lives in the browser via a Zustand store persisted to `localStorage`. Great for trying the site out immediately with `npm run dev`.
 
-**Connected to Supabase (recommended for real use)** — once you add your Supabase keys (see below), the store automatically hydrates products, coupons, settings, and orders from your database, and admin writes go through server-side API routes instead of `localStorage`. Customer accounts (login/register) and the cart/wishlist stay client-side for simplicity — see "What's not migrated" below.
+**Connected to Supabase (recommended for real use)** — once you add your Supabase keys (see below), the store automatically hydrates products, coupons, settings, and orders from your database, and admin writes go through server-side API routes instead of `localStorage`. The cart and wishlist stay client-side for simplicity — see "What's not migrated" below.
 
 ### Setting up Supabase
 
@@ -50,7 +50,7 @@ The app can run in two modes:
 5. To seed your Supabase `products` table with the built-in demo catalog, you can temporarily add a product from the Admin → Products screen, or bulk-insert rows using `lib/seed.js` as a reference for the shape.
 
 ### What's not migrated to Supabase
-- **Customer accounts** (login/register) are still local-only (`localStorage`), not Supabase Auth — this keeps the demo simple. Orders are private: only the server can read them. Track Order needs the order number and the checkout email, and My Orders shows orders from the current visit.
+- **Customer accounts** are in Supabase Auth, so people stay signed in and see their own orders. Forgot password emails a one-time link through the shop mailbox (run `db/add-password-reset.sql` once). Orders are private: only the server can read them, and Track Order needs the order number and checkout email.
 - **Cart and wishlist** stay in `localStorage` per device/browser, which is standard for most storefronts.
 
 ## Admin panel
