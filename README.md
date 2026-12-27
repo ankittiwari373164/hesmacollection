@@ -63,6 +63,16 @@ The app can run in two modes:
 - Coupons — create/edit/delete percent or flat discounts with minimum order rules
 - Settings — store info, shipping fees/threshold, toggle COD on/off (+ optional handling fee), toggle online payments on/off, choose Razorpay or Stripe and store the publishable key
 
+## Email (Hostinger)
+
+Customers get an email when an order is placed and when its status changes. The admin gets one for every new order and contact message.
+
+1. Run `db/add-order-emails.sql` in the Supabase SQL Editor (new projects: already in `schema.sql`).
+2. Set `SMTP_USER`, `SMTP_PASS`, `ADMIN_EMAIL` and `SITE_URL` in the hosting environment (see `.env.local.example`), then redeploy.
+3. Admin → Settings → Send test email.
+
+Sending is in `lib/email.js`, the wording in `lib/emailTemplates.js`.
+
 ## Connecting real online payments
 
 The Settings page lets you toggle "Online Payments" and store a **publishable/key ID** for Razorpay or Stripe — that part is safe to keep client-side. Checkout currently *simulates* a successful payment after a short delay so the flow works end-to-end today.
