@@ -9,12 +9,12 @@ export default function AccountPage() {
   const currentUser = useStore((s) => s.currentUser);
   const logout = useStore((s) => s.logout);
   const orders = useStore((s) => s.orders);
-  const fetchOrders = useStore((s) => s.fetchOrders);
+  const refreshMyOrders = useStore((s) => s.refreshMyOrders);
   const addAddress = useStore((s) => s.addAddress);
   const [tab, setTab] = useState("orders");
   const [addr, setAddr] = useState({ label: "Home", line1: "", city: "", state: "", pincode: "" });
 
-  useEffect(() => { fetchOrders(); }, [fetchOrders]);
+  useEffect(() => { refreshMyOrders(); }, [refreshMyOrders]);
 
   if (!currentUser) {
     return (
@@ -47,6 +47,7 @@ export default function AccountPage() {
       {tab === "orders" && (
         <div className="space-y-4">
           {myOrders.length === 0 && <p className="text-ink/80 text-base">No orders yet. <Link href="/shop" className="text-oxblood underline">Start shopping</Link></p>}
+          <p className="text-ink/80 text-base">Ordered on an earlier visit? <Link href="/track-order" className="text-oxblood underline">Track it with your order number</Link>.</p>
           {myOrders.map((o) => (
             <div key={o.id} className="border border-taupe rounded-sm p-5">
               <div className="flex justify-between text-base mb-3">

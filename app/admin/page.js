@@ -2,17 +2,20 @@
 import { useEffect } from "react";
 import Link from "next/link";
 import { useStore, moneyFmt } from "@/lib/store";
+import { isAwaiting, isTestPayment } from "@/lib/payment";
 
 export default function AdminDashboard() {
-  const orders = useStore((s) => s.orders);
+  const allOrders = useStore((s) => s.orders);
+  // Unpaid online attempts and test payments are not sales.
+  const orders = allOrders.filter((o) => !isAwaiting(o) && !isTestPayment(o));
   const products = useStore((s) => s.products);
   const coupons = useStore((s) => s.coupons);
   const fetchOrders = useStore((s) => s.fetchOrders);
 
   useEffect(() => { fetchOrders(); }, [fetchOrders]);
 
-  const revenue = orders.reduce((a, o) => a + o.total, 0);
-  const pending = orders.filter((o) => o.status !== "Delivered").length;
+  const revenue = orders.filter((o) => o.status !== "Cancelled").reduce((a, o) => a + o.total, 0);
+  const pending = orders.filter((o) => !["Delivered", "Cancelled"].includes(o.status)).length;
 
   return (
     <div>

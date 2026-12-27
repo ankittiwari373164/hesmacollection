@@ -11,9 +11,10 @@ export default function AdminLoginPage() {
 
   function handleSubmit(e) {
     e.preventDefault();
-    adminLogin(password).then((ok) => {
-      if (ok) router.push("/admin");
-      else setError("Incorrect password.");
+    setError("");
+    adminLogin(password).then((r) => {
+      if (r.ok) router.push("/admin");
+      else setError(r.message || "Could not reach the server. Please try again.");
     });
   }
 
@@ -32,7 +33,6 @@ export default function AdminLoginPage() {
         {error && <div className="text-sm text-oxblood">{error}</div>}
         <button className="btn-primary w-full py-3 text-sm tracking-wide rounded-sm">Sign In</button>
       </form>
-      <p className="text-xs text-ink/40 text-center mt-6">Default password: hesma@admin</p>
     </div>
   );
 }

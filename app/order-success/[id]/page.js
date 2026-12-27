@@ -2,6 +2,7 @@
 import { use } from "react";
 import Link from "next/link";
 import { useStore, moneyFmt } from "@/lib/store";
+import { isAwaiting } from "@/lib/payment";
 
 export default function OrderSuccessPage({ params }) {
   const { id } = use(params);
@@ -21,12 +22,18 @@ export default function OrderSuccessPage({ params }) {
           <span key={i} style={{ "--i": i * 2 }} className={`bead string-on relative ${i === 5 ? "bead-pearl w-9 h-9 mx-1" : "w-3.5 h-3.5"}`} />
         ))}
       </div>
-      <h1 className="page-title mb-3">Thank you, your order is confirmed</h1>
+      <h1 className="page-title mb-3">{isAwaiting(order) ? "We’re confirming your payment" : "Thank you, your order is confirmed"}</h1>
       <p className="text-ink/80 mb-8">
-        Order <b>#{order.id}</b> has been placed.{" "}
-        {order.emailed === undefined ? `We're emailing the details to ${order.shipping.email}.`
-          : order.emailed ? `We've emailed the details to ${order.shipping.email}.`
-          : "Please note your order number. You will need it to track your order."}
+        {isAwaiting(order) ? (
+          <>Your order number is <b>#{order.id}</b>. Please don&apos;t pay again. We&apos;ll email {order.shipping.email} as soon as the payment is confirmed, usually within a few minutes.</>
+        ) : (
+          <>
+            Order <b>#{order.id}</b> has been placed.{" "}
+            {order.emailed === undefined ? `We're emailing the details to ${order.shipping.email}.`
+              : order.emailed ? `We've emailed the details to ${order.shipping.email}.`
+              : "Please note your order number. You will need it to track your order."}
+          </>
+        )}
       </p>
       <div className="bg-parchment p-6 sm:p-7 text-left space-y-3 mb-10">
         {order.items.map((it) => (
@@ -36,7 +43,7 @@ export default function OrderSuccessPage({ params }) {
           </div>
         ))}
         <div className="border-t border-taupe pt-3 flex justify-between font-medium">
-          <span>Total ({order.paymentMethod === "cod" ? "Cash on Delivery" : "Paid Online"})</span>
+          <span>Total ({order.paymentMethod === "cod" ? "Cash on Delivery" : isAwaiting(order) ? "online" : "paid online"})</span>
           <span>{moneyFmt(order.total)}</span>
         </div>
       </div>

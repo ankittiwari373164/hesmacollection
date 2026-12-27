@@ -11,7 +11,7 @@ export default function PrivacyPolicy() {
           Your data is used to process orders, provide customer support, send order updates, and — with your consent — share promotional offers. We never sell your personal data to third parties.
         </Section>
         <Section title="Payment information">
-          Online payments are processed securely by our payment partners (Razorpay/Stripe). We do not store your card details on our servers.
+          Online payments are processed securely by our payment partner, Razorpay. We do not store your card details on our servers.
         </Section>
         <Section title="Cookies">
           We use cookies and local storage to remember your cart, wishlist, and login session, and to understand how you use our site.

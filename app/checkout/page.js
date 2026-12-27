@@ -28,7 +28,7 @@ export default function CheckoutPage() {
     [cart, products]
   );
   const subtotal = items.reduce((a, i) => a + i.product.price * i.qty, 0);
-  const discount = appliedCoupon ? (appliedCoupon.type === "percent" ? Math.round((subtotal * appliedCoupon.value) / 100) : appliedCoupon.value) : 0;
+  const discount = appliedCoupon ? (appliedCoupon.type === "percent" ? Math.round((subtotal * appliedCoupon.value) / 100) : Math.min(subtotal, appliedCoupon.value)) : 0;
   const shipping = subtotal === 0 || subtotal >= settings.freeShippingThreshold ? 0 : settings.shippingFee;
 
   const [form, setForm] = useState({
@@ -40,7 +40,14 @@ export default function CheckoutPage() {
     state: "",
     pincode: "",
   });
-  const [method, setMethod] = useState(settings.codEnabled ? "cod" : "online");
+  const [online, setOnline] = useState(null); // is Razorpay set up on the server?
+  useEffect(() => {
+    fetch("/api/payments/config").then((r) => r.json()).then(setOnline).catch(() => setOnline({ enabled: false }));
+  }, []);
+  const methods = [settings.codEnabled && "cod", settings.onlinePaymentEnabled && online?.enabled && "online"].filter(Boolean);
+  const [choice, setMethod] = useState("");
+  const method = methods.includes(choice) ? choice : methods[0];
+  const [placed, setPlaced] = useState(false);
   const [processing, setProcessing] = useState(false);
   const [error, setError] = useState("");
 
@@ -58,43 +65,41 @@ export default function CheckoutPage() {
     return "";
   }
 
-  function handlePlaceOrder(e) {
+  async function handlePlaceOrder(e) {
     e.preventDefault();
     const v = validate();
     if (v) { setError(v); return; }
-    if (items.length === 0) { setError("Your cart is empty."); return; }
+    if (items.length === 0) { setError("Your bag is empty."); return; }
+    if (!method) { setError("Please choose a payment method."); return; }
     setError("");
     setProcessing(true);
 
-    // Simulated processing delay. In production, this is where you'd call
-    // Razorpay/Stripe with settings.razorpayKeyId / settings.stripePublishableKey
-    // via a server route to create + confirm the payment before placing the order.
-    setTimeout(() => {
-      placeOrder({
+    try {
+      const order = await placeOrder({
         items: items.map((i) => ({ productId: i.product.id, name: i.product.name, price: i.product.price, qty: i.qty, image: i.product.images[0] })),
         shipping: form,
         paymentMethod: method,
-        paymentStatus: method === "cod" ? "Pending (COD)" : "Paid",
         subtotal,
         discount,
         shippingFee: shipping,
         codFee,
         total,
         coupon: appliedCoupon?.code || null,
-      })
-        .then((order) => {
-          if (!order?.id) throw new Error("Order was not created.");
-          router.push(`/order-success/${order.id}`);
-        })
-        .catch((err) => {
-          setProcessing(false);
-          setError(err.message || "Something went wrong placing your order. Please try again.");
-        });
-    }, method === "online" ? 1400 : 500);
+      });
+      setPlaced(true);
+      router.push(`/order-success/${order.id}`);
+    } catch (err) {
+      setProcessing(false);
+      setError(err.message || "Something went wrong placing your order. Please try again.");
+    }
   }
 
   if (!hydrated || !currentUser) {
     return <div className="max-w-md mx-auto px-6 py-24 text-center text-ink/80 text-base">Checking your session…</div>;
+  }
+
+  if (placed) {
+    return <div className="max-w-md mx-auto px-6 py-24 text-center text-ink/80">Opening your order…</div>;
   }
 
   if (items.length === 0) {
@@ -125,10 +130,10 @@ export default function CheckoutPage() {
               {settings.codEnabled && (
                 <PayOption id="cod" method={method} setMethod={setMethod} title="Cash on Delivery" desc={settings.codExtraFee > 0 ? `Extra fee of ${moneyFmt(settings.codExtraFee)} applies` : "Pay when your order arrives"} />
               )}
-              {settings.onlinePaymentEnabled && (
-                <PayOption id="online" method={method} setMethod={setMethod} title={`Pay Online (${settings.paymentProvider === "razorpay" ? "Razorpay" : "Stripe"})`} desc="UPI, cards, netbanking & wallets" />
+              {methods.includes("online") && (
+                <PayOption id="online" method={method} setMethod={setMethod} title="Pay online" desc={online.test ? "Test mode: no real money is taken" : "UPI, cards and netbanking, through Razorpay"} />
               )}
-              {!settings.codEnabled && !settings.onlinePaymentEnabled && (
+              {online && methods.length === 0 && (
                 <div className="text-base text-oxblood">No payment methods are currently enabled. Please contact support.</div>
               )}
             </div>
@@ -138,10 +143,10 @@ export default function CheckoutPage() {
 
           <button
             type="submit"
-            disabled={processing || (!settings.codEnabled && !settings.onlinePaymentEnabled)}
+            disabled={processing || !method}
             className="btn-primary w-full py-3.5 disabled:opacity-50"
           >
-            {processing ? (method === "online" ? "Processing payment…" : "Placing order…") : `Place order, ${moneyFmt(total)}`}
+            {processing ? (method === "online" ? "Waiting for your payment…" : "Placing order…") : `${method === "online" ? "Pay" : "Place order,"} ${moneyFmt(total)}`}
           </button>
         </div>
 

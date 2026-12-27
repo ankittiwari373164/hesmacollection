@@ -1,13 +1,19 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useStore } from "@/lib/store";
 import { clearSiteCache } from "@/lib/clearCache";
 
 export default function AdminSettingsPage() {
   const settings = useStore((s) => s.settings);
+  const [saved, setSaved] = useState(false);
+  // Start again when the saved settings arrive from the database. Otherwise the
+  // form holds the built-in defaults, and saving would write those over them.
+  return <SettingsPage key={JSON.stringify(settings)} settings={settings} saved={saved} setSaved={setSaved} />;
+}
+
+function SettingsPage({ settings, saved, setSaved }) {
   const updateSettings = useStore((s) => s.updateSettings);
   const [form, setForm] = useState(settings);
-  const [saved, setSaved] = useState(false);
 
   function set(k, v) { setForm((f) => ({ ...f, [k]: v })); }
   function save(e) {
@@ -57,30 +63,12 @@ export default function AdminSettingsPage() {
               <input type="checkbox" checked={form.onlinePaymentEnabled} onChange={(e) => set("onlinePaymentEnabled", e.target.checked)} className="accent-oxblood" />
               <div>
                 <div className="text-sm font-medium">Online Payments</div>
-                <div className="text-xs text-ink/60">Accept UPI, cards, netbanking via a payment gateway</div>
+                <div className="text-xs text-ink/60">Accept UPI, cards and netbanking through Razorpay</div>
               </div>
             </label>
 
             {form.onlinePaymentEnabled && (
-              <div className="border border-taupe rounded-sm p-4 space-y-4">
-                <div>
-                  <label className="text-xs text-ink/60">Gateway Provider</label>
-                  <select value={form.paymentProvider} onChange={(e) => set("paymentProvider", e.target.value)} className="mt-1 w-full border border-taupe rounded-sm px-3 py-2 text-sm bg-white">
-                    <option value="razorpay">Razorpay</option>
-                    <option value="stripe">Stripe</option>
-                  </select>
-                </div>
-                {form.paymentProvider === "razorpay" ? (
-                  <Field label="Razorpay Key ID" value={form.razorpayKeyId} onChange={(v) => set("razorpayKeyId", v)} placeholder="rzp_live_xxxxxxxx" />
-                ) : (
-                  <Field label="Stripe Publishable Key" value={form.stripePublishableKey} onChange={(v) => set("stripePublishableKey", v)} placeholder="pk_live_xxxxxxxx" />
-                )}
-                <p className="text-xs text-ink/50 leading-relaxed">
-                  Only the publishable/key ID is stored here for reference in the UI. Your secret key must live server-side
-                  (e.g. an environment variable in a Next.js API route) and never in the browser — this demo store simulates
-                  a successful payment on checkout since it has no backend server.
-                </p>
-              </div>
+              <RazorpayStatus />
             )}
           </div>
         </section>
@@ -114,6 +102,23 @@ export default function AdminSettingsPage() {
         </p>
         <ClearCacheButton />
       </section>
+    </div>
+  );
+}
+
+function RazorpayStatus() {
+  const [c, setC] = useState(null);
+  useEffect(() => { fetch("/api/payments/config").then((r) => r.json()).then(setC).catch(() => setC({})); }, []);
+  if (!c) return null;
+  return (
+    <div className="border border-taupe rounded-sm p-4 text-sm space-y-2">
+      <p className="font-medium">{!c.enabled ? "Razorpay is not connected" : c.test ? "Razorpay is connected in test mode" : "Razorpay is connected and live"}</p>
+      <p>
+        {!c.enabled ? "Customers can't see online payment yet. Add RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET in Vercel, then redeploy."
+          : c.test ? "No real money is taken. Switch to live keys in Vercel before you sell."
+          : "Payments go to your Razorpay account."}
+      </p>
+      {c.enabled && !c.webhook && <p className="text-oxblood">The webhook secret is missing. If a customer closes the page right after paying, the order will stay unpaid here.</p>}
     </div>
   );
 }

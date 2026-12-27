@@ -55,6 +55,8 @@ create table if not exists orders (
   coupon         text,
   status         text not null default 'Placed',
   confirmation_sent_at timestamptz,                  -- set once the order emails go out
+  razorpay_order_id   text unique,
+  razorpay_payment_id text,
   created_at     timestamptz not null default now()
 );
 
@@ -104,15 +106,12 @@ create policy "public read products" on products for select using (true);
 create policy "public read coupons" on coupons for select using (true);
 create policy "public read settings" on settings for select using (true);
 
--- Anyone can place an order or send a message (insert-only for anon).
-create policy "public insert orders" on orders for insert with check (true);
+-- Orders are written by the server only (app/api/orders). Anyone can send a message.
 create policy "public insert messages" on messages for insert with check (true);
 
--- This demo does not implement Supabase Auth for customers (accounts are kept
--- client-side), so Track Order / My Orders look orders up by id + email rather
--- than by auth.uid(). Reflect that with a public read policy. If you add real
--- Supabase Auth for customers later, tighten this to `auth.uid() = user_id`.
-create policy "public read orders" on orders for select using (true);
+-- Orders hold names, phone numbers and addresses, so they get no public policy.
+-- The admin panel and Track Order read them through the server.
+revoke all on table orders from anon, authenticated;
 
 -- Writes to products/coupons/settings and order status updates should go through
 -- the service-role key from a server route (see app/api/admin/*), not the anon key,
