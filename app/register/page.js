@@ -8,16 +8,22 @@ import { Field } from "../login/page";
 function RegisterInner() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const redirect = searchParams.get("redirect") || "/account";
+  // Only pages of this site, never an outside address.
+  const asked = searchParams.get("redirect") || "";
+  const redirect = /^\/(?![/\\])/.test(asked) ? asked : "/account";
   const register = useStore((s) => s.register);
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault();
-    const res = register({ name, email, password });
+    setBusy(true);
+    setError("");
+    const res = await register({ name, email, password });
+    setBusy(false);
     if (!res.ok) { setError(res.message); return; }
     router.push(redirect);
   }
@@ -29,11 +35,11 @@ function RegisterInner() {
         {redirect === "/checkout" ? "Create an account to continue to checkout" : "Join Hesma Collection for faster checkout & order tracking"}
       </p>
       <form onSubmit={handleSubmit} className="space-y-4">
-        <Field label="Full Name" value={name} onChange={setName} />
-        <Field label="Email" type="email" value={email} onChange={setEmail} />
-        <Field label="Password" type="password" value={password} onChange={setPassword} />
-        {error && <div className="text-base text-oxblood">{error}</div>}
-        <button className="btn-primary w-full py-3">Create Account</button>
+        <Field label="Full Name" autoComplete="name" value={name} onChange={setName} />
+        <Field label="Email" type="email" autoComplete="email" value={email} onChange={setEmail} />
+        <Field label="Password (at least 8 characters)" type="password" autoComplete="new-password" value={password} onChange={setPassword} />
+        {error && <div role="alert" className="text-base text-oxblood">{error}</div>}
+        <button disabled={busy} className="btn-primary w-full py-3">{busy ? "Creating…" : "Create Account"}</button>
       </form>
       <p className="text-center text-base text-ink/80 mt-6">
         Already have an account? <Link href={`/login?redirect=${encodeURIComponent(redirect)}`} className="text-oxblood">Sign in</Link>

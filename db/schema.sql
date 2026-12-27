@@ -116,3 +116,12 @@ revoke all on table orders from anon, authenticated;
 -- Writes to products/coupons/settings and order status updates should go through
 -- the service-role key from a server route (see app/api/admin/*), not the anon key,
 -- since RLS above only grants public read + order/message insert.
+
+-- Remembers when a reset email was last sent to an address, so nobody can
+-- flood a customer with them. Addresses are stored scrambled.
+create table if not exists password_reset_requests (
+  email_hash text primary key,
+  sent_at    timestamptz not null default now()
+);
+alter table password_reset_requests enable row level security;
+revoke all on table password_reset_requests from anon, authenticated;

@@ -7,21 +7,26 @@ import { useStore, moneyFmt } from "@/lib/store";
 
 export default function CheckoutPage() {
   const router = useRouter();
+  const currentUser = useStore((s) => s.currentUser);
+  const authReady = useStore((s) => s.authReady);
+
+  useEffect(() => {
+    if (authReady && !currentUser) router.replace("/login?redirect=/checkout");
+  }, [authReady, currentUser, router]);
+
+  if (!currentUser) {
+    return <div className="max-w-md mx-auto px-6 py-24 text-center text-ink/80 text-base">Checking your session…</div>;
+  }
+  return <Checkout key={currentUser.id} currentUser={currentUser} />;
+}
+
+function Checkout({ currentUser }) {
+  const router = useRouter();
   const cart = useStore((s) => s.cart);
   const products = useStore((s) => s.products);
   const settings = useStore((s) => s.settings);
   const appliedCoupon = useStore((s) => s.appliedCoupon);
   const placeOrder = useStore((s) => s.placeOrder);
-  const currentUser = useStore((s) => s.currentUser);
-  const [hydrated, setHydrated] = useState(false);
-
-  useEffect(() => { setHydrated(true); }, []);
-
-  useEffect(() => {
-    if (hydrated && !currentUser) {
-      router.replace("/login?redirect=/checkout");
-    }
-  }, [hydrated, currentUser, router]);
 
   const items = useMemo(
     () => cart.map((c) => ({ ...c, product: products.find((p) => p.id === c.productId) })).filter((i) => i.product),
@@ -92,10 +97,6 @@ export default function CheckoutPage() {
       setProcessing(false);
       setError(err.message || "Something went wrong placing your order. Please try again.");
     }
-  }
-
-  if (!hydrated || !currentUser) {
-    return <div className="max-w-md mx-auto px-6 py-24 text-center text-ink/80 text-base">Checking your session…</div>;
   }
 
   if (placed) {

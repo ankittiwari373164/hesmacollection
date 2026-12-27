@@ -7,15 +7,21 @@ import { useStore } from "@/lib/store";
 function LoginInner() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const redirect = searchParams.get("redirect") || "/account";
+  // Only pages of this site, never an outside address.
+  const asked = searchParams.get("redirect") || "";
+  const redirect = /^\/(?![/\\])/.test(asked) ? asked : "/account";
   const login = useStore((s) => s.login);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault();
-    const res = login(email, password);
+    setBusy(true);
+    setError("");
+    const res = await login(email, password);
+    setBusy(false);
     if (!res.ok) { setError(res.message); return; }
     router.push(redirect);
   }
@@ -27,10 +33,11 @@ function LoginInner() {
         {redirect === "/checkout" ? "Sign in to continue to checkout" : "Sign in to your Hesma account"}
       </p>
       <form onSubmit={handleSubmit} className="space-y-4">
-        <Field label="Email" type="email" value={email} onChange={setEmail} />
-        <Field label="Password" type="password" value={password} onChange={setPassword} />
-        {error && <div className="text-base text-oxblood">{error}</div>}
-        <button className="btn-primary w-full py-3">Sign In</button>
+        <Field label="Email" type="email" autoComplete="email" value={email} onChange={setEmail} />
+        <Field label="Password" type="password" autoComplete="current-password" value={password} onChange={setPassword} />
+        <p className="text-right"><Link href="/forgot-password" className="text-oxblood">Forgot password?</Link></p>
+        {error && <div role="alert" className="text-base text-oxblood">{error}</div>}
+        <button disabled={busy} className="btn-primary w-full py-3">{busy ? "Signing in…" : "Sign In"}</button>
       </form>
       <p className="text-center text-base text-ink/80 mt-6">
         New here? <Link href={`/register?redirect=${encodeURIComponent(redirect)}`} className="text-oxblood">Create an account</Link>
@@ -47,11 +54,11 @@ export default function LoginPage() {
   );
 }
 
-export function Field({ label, type = "text", value, onChange }) {
+export function Field({ label, type = "text", value, onChange, autoComplete }) {
   return (
     <label className="block text-[15px] text-ink/80">
       {label}
-      <input type={type} value={value} required onChange={(e) => onChange(e.target.value)} className="mt-1 w-full border border-taupe rounded-sm px-4 py-3 bg-white" />
+      <input type={type} autoComplete={autoComplete} value={value} required onChange={(e) => onChange(e.target.value)} className="mt-1 w-full border border-taupe rounded-sm px-4 py-3 bg-white" />
     </label>
   );
 }
