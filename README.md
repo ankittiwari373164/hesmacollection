@@ -50,18 +50,18 @@ The app can run in two modes:
 5. To seed your Supabase `products` table with the built-in demo catalog, you can temporarily add a product from the Admin → Products screen, or bulk-insert rows using `lib/seed.js` as a reference for the shape.
 
 ### What's not migrated to Supabase
-- **Customer accounts** (login/register) are still local-only (`localStorage`), not Supabase Auth — this keeps the demo simple. Because of that, Track Order and My Orders look orders up by order ID + email rather than a real session, and the `orders` table's read policy is intentionally public rather than restricted to `auth.uid()`. If you want real customer accounts, swap in Supabase Auth and tighten that RLS policy (the schema file has a comment showing exactly what to change).
+- **Customer accounts** (login/register) are still local-only (`localStorage`), not Supabase Auth — this keeps the demo simple. Orders are private: only the server can read them. Track Order needs the order number and the checkout email, and My Orders shows orders from the current visit.
 - **Cart and wishlist** stay in `localStorage` per device/browser, which is standard for most storefronts.
 
 ## Admin panel
 
-`/admin/login` — password comes from the `ADMIN_PASSWORD` environment variable (default `hesma@admin` if unset — change this before deploying). On successful login the server sets an httpOnly session cookie; all admin write operations (`/api/admin/*`) re-verify that cookie server-side before touching the database, so the password itself is never exposed to the browser or stored in Supabase.
+`/admin/login` — password comes from the `ADMIN_PASSWORD` environment variable (required on a live site: with none set, admin login is switched off). On successful login the server sets an httpOnly session cookie; all admin write operations (`/api/admin/*`) re-verify that cookie server-side before touching the database, so the password itself is never exposed to the browser or stored in Supabase.
 
 - Dashboard — revenue, order count, active coupons
 - Products — full CRUD (name, category, price, MRP, stock, images, flags)
 - Orders — view details, update fulfillment status
 - Coupons — create/edit/delete percent or flat discounts with minimum order rules
-- Settings — store info, shipping fees/threshold, toggle COD on/off (+ optional handling fee), toggle online payments on/off, choose Razorpay or Stripe and store the publishable key
+- Settings — store info, shipping fees/threshold, toggle COD on/off (+ optional handling fee), toggle online payments on/off, see whether Razorpay is connected
 
 ## Email (Hostinger)
 
@@ -73,14 +73,14 @@ Customers get an email when an order is placed and when its status changes. The 
 
 Sending is in `lib/email.js`, the wording in `lib/emailTemplates.js`.
 
-## Connecting real online payments
+## Online payments (Razorpay)
 
-The Settings page lets you toggle "Online Payments" and store a **publishable/key ID** for Razorpay or Stripe — that part is safe to keep client-side. Checkout currently *simulates* a successful payment after a short delay so the flow works end-to-end today.
+1. Run `db/add-razorpay.sql` in Supabase, then deploy.
+2. In Vercel set `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` and `RAZORPAY_WEBHOOK_SECRET`, then redeploy.
+3. In Razorpay add a webhook to `https://<your site>/api/payments/webhook` with that secret and the events `payment.authorized`, `payment.captured` and `order.paid`. Test and live mode each need their own.
+4. Place a test order, then run `db/lock-orders.sql`.
 
-To accept real payments:
-1. Add a Next.js API route (e.g. `app/api/create-order/route.js`) that uses your **secret key** (stored in an environment variable, never in the browser) to create a Razorpay order / Stripe PaymentIntent.
-2. Call that route from `app/checkout/page.js` instead of the `setTimeout` simulation, then confirm payment client-side with Razorpay Checkout.js or Stripe.js using the publishable key from Settings.
-3. Verify the payment server-side (webhook or signature check) before marking the order as paid.
+How it works: `app/api/orders` prices the order from the database and creates it at Razorpay. The browser opens Razorpay's window. `app/api/payments/verify` and the webhook both end in `confirmPayment` (`lib/orders.js`), which checks the payment with Razorpay before marking the order paid. Refunds are made in the Razorpay dashboard.
 
 ## Tech stack
 - Next.js 16 (App Router), React 19
